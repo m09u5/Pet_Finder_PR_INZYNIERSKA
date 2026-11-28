@@ -40,7 +40,7 @@ export function useSearchForm(): UseSearchFormResult {
   function submit(event?: SyntheticEvent) {
     event?.preventDefault();
     setFiltersOpen(false);
-    router.push(`/offers?${buildSearchParams(filters).toString()}`);
+    router.push(`/breedings?${buildSearchParams(filters).toString()}`);
   }
 
   return { filters, setFilter, filtersOpen, setFiltersOpen, submit };

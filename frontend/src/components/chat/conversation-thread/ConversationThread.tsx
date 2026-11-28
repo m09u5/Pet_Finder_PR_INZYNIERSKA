@@ -24,8 +24,8 @@ export function ConversationThread({ conversationId }: ConversationThreadProps) 
     <div className={clsx(narrowPageClass, "w-full flex flex-col h-[calc(100vh-4rem)]")}>
       <div className="border-b border-gray-200 pb-3 mb-3">
         <p className="font-medium">{getOtherPartyName(data.conversation, user.role)}</p>
-        <Link href={`/offers/${data.conversation.offerId}`} className={clsx(mutedTextClass, "hover:underline")}>
-          {data.conversation.offerTitle}
+        <Link href={`/breedings/${data.conversation.breedingId}`} className={clsx(mutedTextClass, "hover:underline")}>
+          Strona hodowli {data.conversation.breedingName}
         </Link>
       </div>
       <MessageList messages={data.messages} currentUserId={user.id} />

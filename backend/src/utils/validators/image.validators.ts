@@ -8,9 +8,9 @@ export function assertHasFiles(files: Express.Multer.File[], message = "Nie prze
   }
 }
 
-export function assertNotLastAnimalImage(imageCount: number) {
+export function assertNotLastOfferImage(imageCount: number) {
   if (imageCount <= 1) {
-    throw new BadRequestError("Zwierzę musi mieć co najmniej jedno zdjęcie", "LAST_ANIMAL_IMAGE");
+    throw new BadRequestError("Zwierzę musi mieć co najmniej jedno zdjęcie", "LAST_OFFER_IMAGE");
   }
 }
 
@@ -25,9 +25,9 @@ export function requireImageType(file: Express.Multer.File) {
   return detected;
 }
 
-export function assertImageOwner(image: ImageWithOwner, breederId: string) {
-  const ownerBreederId = image.offer?.breederId ?? image.animal?.offer.breederId;
-  if (ownerBreederId !== breederId) {
+export function assertImageOwner(image: ImageWithOwner, breedingId: string) {
+  const ownerBreedingId = image.breedingId ?? image.offer?.breedingId;
+  if (ownerBreedingId !== breedingId) {
     throw new ForbiddenError("To nie jest Twoje zdjęcie", "NOT_OWNER");
   }
 }

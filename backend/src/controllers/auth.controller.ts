@@ -12,10 +12,11 @@ import { asyncHandler } from "../utils/asyncHandler";
 import { clearAuthCookies, setAuthCookies } from "../utils/cookies";
 import { HttpStatus } from "../utils/httpStatus";
 import { toPublicUser } from "../utils/publicUser";
+import { getUploadedFiles } from "../utils/uploadedFiles";
 
 export const register = asyncHandler(async (req: Request, res: Response) => {
   const input = req.body as RegisterInput;
-  const user = await authService.registerUser(input);
+  const user = await authService.registerUser(input, getUploadedFiles(req));
   res.status(HttpStatus.CREATED).json({
     message: "Konto zostalo utworzone prosze o potwierdzenie maila",
     user: toPublicUser(user),

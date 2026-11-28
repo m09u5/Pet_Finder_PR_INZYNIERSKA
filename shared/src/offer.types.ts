@@ -1,24 +1,14 @@
-import type { AnimalSex, AnimalStatus, OfferStatus, VerificationStatus } from "./enums";
-
-export interface PublicOfferBreeder {
-  id: string;
-  userId: string;
-  breedingName: string;
-  description: string | null;
-  street: string;
-  city: string;
-  postalCode: string;
-  logoUrl: string | null;
-  verificationStatus: VerificationStatus;
-}
+import type { AnimalSex, OfferStatus } from "./enums";
+import type { PublicBreeding } from "./breeding.types";
 
 export interface PublicImage {
   id: string;
   url: string;
 }
 
-export interface PublicAnimal {
+export interface PublicOffer {
   id: string;
+  breedingId: string;
   name: string;
   species: string;
   breed: string;
@@ -28,23 +18,11 @@ export interface PublicAnimal {
   motherName: string | null;
   fatherName: string | null;
   price: number;
-  status: AnimalStatus;
-  images: PublicImage[];
-}
-
-export interface PublicOffer {
-  id: string;
-  breederId: string;
-  title: string;
-  description: string | null;
   status: OfferStatus;
-  animals: PublicAnimal[];
   images: PublicImage[];
-  breeder: PublicOfferBreeder;
   createdAt: string;
-  updatedAt: string;
 }
 
-export interface PublicOfferSearchResult extends PublicOffer {
-  distanceKm: number | null;
+export interface PublicOfferDetails extends PublicOffer {
+  breeding: PublicBreeding;
 }

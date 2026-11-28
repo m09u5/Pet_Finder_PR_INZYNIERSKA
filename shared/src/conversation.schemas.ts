@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const createConversationSchema = z.object({
-  offerId: z.string().min(1, "offerId jest wymagany"),
+  breedingId: z.string().min(1, "breedingId jest wymagany"),
 });
 export type CreateConversationInput = z.infer<typeof createConversationSchema>;
 

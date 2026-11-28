@@ -10,7 +10,7 @@ export class PrismaUserRepository implements UserRepository {
     return prisma.user.findUnique({ where: { id } });
   }
 
-  create({ breederProfile, ...user }: NewUser) {
+  create({ breeding, ...user }: NewUser) {
     return prisma.user.create({
       data: {
         email: user.email,
@@ -19,14 +19,17 @@ export class PrismaUserRepository implements UserRepository {
         lastName: user.lastName,
         phone: user.phone,
         role: user.role,
-        ...(breederProfile && {
-          breederProfile: {
+        ...(breeding && {
+          breeding: {
             create: {
-              breedingName: breederProfile.breedingName,
-              description: breederProfile.description,
-              street: breederProfile.street,
-              city: breederProfile.city,
-              postalCode: breederProfile.postalCode,
+              id: breeding.id,
+              name: breeding.name,
+              description: breeding.description,
+              street: breeding.street,
+              city: breeding.city,
+              postalCode: breeding.postalCode,
+              logoUrl: breeding.logo?.url,
+              logoStoragePath: breeding.logo?.storagePath,
             },
           },
         }),

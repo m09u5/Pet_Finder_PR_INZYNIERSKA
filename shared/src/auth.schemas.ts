@@ -20,8 +20,8 @@ const baseRegisterFields = {
     .optional(),
 };
 
-const breederProfileSchema = z.object({
-  breedingName: z.string().trim().min(2, "Nazwa hodowli jest wymagana").max(150),
+const registerBreedingSchema = z.object({
+  name: z.string().trim().min(2, "Nazwa hodowli jest wymagana").max(150),
   description: z.string().trim().max(2000).optional(),
   street: z.string().trim().min(1, "Ulica i numer są wymagane").max(150),
   city: z.string().trim().min(1, "Miasto jest wymagane").max(100),
@@ -36,7 +36,7 @@ export const registerSchema = z.discriminatedUnion("role", [
   z.object({
     role: z.literal(UserRole.BREEDER),
     ...baseRegisterFields,
-    breederProfile: breederProfileSchema,
+    breeding: registerBreedingSchema,
   }),
 ]);
 export type RegisterInput = z.infer<typeof registerSchema>;

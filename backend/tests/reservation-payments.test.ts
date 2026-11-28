@@ -1,9 +1,10 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { getPickupDateRange } from "@pet-finder/shared";
 import { prisma } from "../src/config/prisma";
-import { cleanUpReservationData, createCustomer, createReservationFor, pay } from "./helpers/reservations";
+import { cleanUp, createCustomer } from "./helpers/accounts";
+import { createReservationFor, pay } from "./helpers/reservations";
 
-afterAll(cleanUpReservationData);
+afterAll(cleanUp);
 
 describe("GET /api/reservations/:id", () => {
   it("returns the reservation with deposit and pickup address to its owner", async () => {
@@ -14,7 +15,7 @@ describe("GET /api/reservations/:id", () => {
     expect(response.status).toBe(200);
     expect(response.body.reservation.depositAmount).toBe(350);
     expect(response.body.reservation.paidAt).toBeNull();
-    expect(response.body.reservation.offer.city).toBe("Warszawa");
+    expect(response.body.reservation.breeding.city).toBe("Warszawa");
   });
 
   it("returns 403 to another customer", async () => {
@@ -29,7 +30,7 @@ describe("GET /api/reservations/:id", () => {
 
 describe("PATCH /api/reservations/:id/pay", () => {
   it("stores the pickup date and deposit, leaving the reservation PENDING for the breeder", async () => {
-    const { customer, animalId, reservationId } = await createReservationFor("pay");
+    const { customer, offerId, reservationId } = await createReservationFor("pay");
     const pickupDate = getPickupDateRange().max;
 
     const response = await pay(customer.agent, reservationId, pickupDate);
@@ -38,14 +39,14 @@ describe("PATCH /api/reservations/:id/pay", () => {
     expect(response.body.reservation.status).toBe("PENDING");
     expect(response.body.reservation.pickupDate).toBe(pickupDate);
     expect(response.body.reservation.paidAt).not.toBeNull();
-    const animal = await prisma.animal.findUnique({ where: { id: animalId } });
-    expect(animal?.status).toBe("RESERVED");
+    const offer = await prisma.offer.findUnique({ where: { id: offerId } });
+    expect(offer?.status).toBe("RESERVED");
   });
 
   it("keeps the paid deposit when the price changes later", async () => {
-    const { customer, animalId, reservationId } = await createReservationFor("pay-snapshot");
+    const { customer, offerId, reservationId } = await createReservationFor("pay-snapshot");
     await pay(customer.agent, reservationId);
-    await prisma.animal.update({ where: { id: animalId }, data: { price: 9000 } });
+    await prisma.offer.update({ where: { id: offerId }, data: { price: 9000 } });
 
     const response = await customer.agent.get(`/api/reservations/${reservationId}`);
 
@@ -100,7 +101,7 @@ describe("PATCH /api/reservations/:id/confirm after payment", () => {
   });
 
   it("keeps the animal consistent when confirm and cancel race each other", async () => {
-    const { breeder, customer, animalId, reservationId } = await createReservationFor("confirm-cancel-race");
+    const { breeder, customer, offerId, reservationId } = await createReservationFor("confirm-cancel-race");
     await pay(customer.agent, reservationId);
 
     const responses = await Promise.all([
@@ -110,7 +111,7 @@ describe("PATCH /api/reservations/:id/confirm after payment", () => {
 
     expect(responses.filter((response) => response.status === 200)).toHaveLength(1);
     const reservation = await prisma.reservation.findUnique({ where: { id: reservationId } });
-    const animal = await prisma.animal.findUnique({ where: { id: animalId } });
-    expect(animal?.status).toBe(reservation?.status === "CONFIRMED" ? "SOLD" : "AVAILABLE");
+    const offer = await prisma.offer.findUnique({ where: { id: offerId } });
+    expect(offer?.status).toBe(reservation?.status === "CONFIRMED" ? "SOLD" : "AVAILABLE");
   });
 });

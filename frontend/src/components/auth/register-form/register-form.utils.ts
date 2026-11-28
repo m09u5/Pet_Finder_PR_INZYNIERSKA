@@ -33,8 +33,8 @@ export function toRegisterPayload(role: RegisterRole, form: RegisterFormState): 
   return {
     role,
     ...account,
-    breederProfile: {
-      breedingName: form.breedingName,
+    breeding: {
+      name: form.breedingName,
       street: form.street,
       city: form.city,
       postalCode: form.postalCode,

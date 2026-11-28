@@ -6,7 +6,7 @@ import { env } from "./config/env";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { adminRouter } from "./routes/admin.routes";
 import { authRouter } from "./routes/auth.routes";
-import { breedersRouter } from "./routes/breeders.routes";
+import { breedingsRouter } from "./routes/breedings.routes";
 import { conversationsRouter } from "./routes/conversations.routes";
 import { healthRouter } from "./routes/health.routes";
 import { imagesRouter } from "./routes/images.routes";
@@ -26,7 +26,7 @@ export function createApp() {
   app.use("/api/auth", authRouter);
   app.use("/api/users", usersRouter);
   app.use("/api/admin", adminRouter);
-  app.use("/api/breeders", breedersRouter);
+  app.use("/api/breedings", breedingsRouter);
   app.use("/api/offers", offersRouter);
   app.use("/api/images", imagesRouter);
   app.use("/api/reservations", reservationsRouter);

@@ -1,12 +1,15 @@
 import type { User } from "@prisma/client";
 import type { UserRole } from "@pet-finder/shared";
+import type { StoredImage } from "./image.repository";
 
-export interface NewBreederProfile {
-  breedingName: string;
+export interface NewBreeding {
+  id: string;
+  name: string;
   description?: string;
   street: string;
   city: string;
   postalCode: string;
+  logo?: StoredImage;
 }
 
 export interface NewUser {
@@ -16,7 +19,7 @@ export interface NewUser {
   lastName: string;
   phone?: string;
   role: UserRole;
-  breederProfile?: NewBreederProfile;
+  breeding?: NewBreeding;
 }
 
 export interface UserRepository {

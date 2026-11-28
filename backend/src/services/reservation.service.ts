@@ -4,19 +4,19 @@ import { calculateDeposit } from "../utils/reservationDeposit";
 import { getExpiryCutoff } from "../utils/reservationExpiry";
 import { requireFound } from "../utils/validators/found.validators";
 import {
-  assertAnimalReservable,
+  assertOfferReservable,
   assertPaid,
   assertPaymentWindowOpen,
   assertPending,
   assertReservationAccess,
-  assertReservationOfBreeder,
+  assertReservationOfBreeding,
   assertReservationOfCustomer,
   assertStatusChanged,
   assertUnpaid,
 } from "../utils/validators/reservation.validators";
 
 export async function createReservation(customerId: string, input: CreateReservationInput) {
-  const { id } = await reservationRepository.reserveAnimal(input.animalId, customerId, assertAnimalReservable);
+  const { id } = await reservationRepository.reserveOffer(input.offerId, customerId, assertOfferReservable);
   return getReservationById(id);
 }
 
@@ -24,8 +24,8 @@ export function listMyReservations(customerId: string) {
   return reservationRepository.listForCustomer(customerId);
 }
 
-export function listIncomingReservations(breederId: string) {
-  return reservationRepository.listForBreeder(breederId);
+export function listIncomingReservations(breedingId: string) {
+  return reservationRepository.listForBreeding(breedingId);
 }
 
 export async function getMyReservation(reservationId: string, customerId: string) {
@@ -43,7 +43,7 @@ export async function payReservation(reservationId: string, customerId: string, 
   const paidAt = new Date();
   const payment = {
     pickupDate: new Date(input.pickupDate),
-    depositAmount: calculateDeposit(reservation.animal.price.toNumber()),
+    depositAmount: calculateDeposit(reservation.offer.price.toNumber()),
     paidAt,
   };
   assertStatusChanged(await reservationRepository.pay(reservationId, payment, getExpiryCutoff(paidAt)));
@@ -54,18 +54,18 @@ export function expireUnpaidReservations() {
   return reservationRepository.expireUnpaid(getExpiryCutoff());
 }
 
-export async function confirmReservation(reservationId: string, breederId: string) {
+export async function confirmReservation(reservationId: string, breedingId: string) {
   const reservation = await getReservationById(reservationId);
-  assertReservationOfBreeder(reservation, breederId);
+  assertReservationOfBreeding(reservation, breedingId);
   assertPending(reservation, "Można potwierdzić tylko oczekującą rezerwację");
   assertPaid(reservation);
   assertStatusChanged(await reservationRepository.confirm(reservation));
   return getReservationById(reservationId);
 }
 
-export async function cancelReservation(reservationId: string, customerId: string, breederId: string | null) {
+export async function cancelReservation(reservationId: string, customerId: string, breedingId: string | null) {
   const reservation = await getReservationById(reservationId);
-  assertReservationAccess(reservation, customerId, breederId);
+  assertReservationAccess(reservation, customerId, breedingId);
   assertPending(reservation, "Można anulować tylko oczekującą rezerwację");
   assertStatusChanged(await reservationRepository.cancel(reservation));
   return getReservationById(reservationId);

@@ -19,7 +19,7 @@ export function useLoginForm(): UseLoginFormResult {
     try {
       await apiFetch("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
       await refresh();
-      router.push("/offers");
+      router.push("/breedings");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Nie udało się zalogować");
     } finally {

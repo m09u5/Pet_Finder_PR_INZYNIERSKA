@@ -1,19 +1,13 @@
-import { Prisma, type Reservation } from "@prisma/client";
-import type { AnimalStatus, ReservationStatus } from "@pet-finder/shared";
+import { Prisma, type Offer, type Reservation } from "@prisma/client";
+import type { OfferStatus, ReservationStatus } from "@pet-finder/shared";
 import { prisma } from "../../config/prisma";
-import { animalNotAvailableError } from "../../utils/validators/reservation.validators";
-import type { AnimalWithOffer, ReservationPayment, ReservationRepository } from "../reservation.repository";
+import { offerNotAvailableError } from "../../utils/validators/reservation.validators";
+import type { ReservationPayment, ReservationRepository } from "../reservation.repository";
 
 const reservationInclude = {
-  animal: {
+  offer: {
     include: {
-      offer: {
-        select: {
-          id: true,
-          title: true,
-          breeder: { select: { breedingName: true, street: true, city: true, postalCode: true } },
-        },
-      },
+      breeding: { select: { id: true, name: true, street: true, city: true, postalCode: true } },
     },
   },
   customer: { select: { id: true, firstName: true, lastName: true, email: true } },
@@ -32,27 +26,27 @@ export class PrismaReservationRepository implements ReservationRepository {
     });
   }
 
-  listForBreeder(breederId: string) {
+  listForBreeding(breedingId: string) {
     return prisma.reservation.findMany({
-      where: { animal: { breederId } },
+      where: { offer: { breedingId } },
       include: reservationInclude,
       orderBy: { createdAt: "desc" },
     });
   }
 
-  async reserveAnimal(animalId: string, customerId: string, validate: (animal: AnimalWithOffer | null) => void) {
+  async reserveOffer(offerId: string, customerId: string, validate: (offer: Offer | null) => void) {
     try {
       return await prisma.$transaction(async (tx) => {
-        await tx.$queryRaw`SELECT id FROM animals WHERE id = ${animalId} FOR UPDATE`;
-        validate(await tx.animal.findUnique({ where: { id: animalId }, include: { offer: true } }));
+        await tx.$queryRaw`SELECT id FROM offers WHERE id = ${offerId} FOR UPDATE`;
+        validate(await tx.offer.findUnique({ where: { id: offerId } }));
 
-        const reservation = await tx.reservation.create({ data: { animalId, customerId } });
-        await tx.animal.update({ where: { id: animalId }, data: { status: "RESERVED" } });
+        const reservation = await tx.reservation.create({ data: { offerId, customerId } });
+        await tx.offer.update({ where: { id: offerId }, data: { status: "RESERVED" } });
         return reservation;
       });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-        throw animalNotAvailableError();
+        throw offerNotAvailableError();
       }
       throw error;
     }
@@ -91,7 +85,7 @@ export class PrismaReservationRepository implements ReservationRepository {
   private changeStatus(
     reservation: Reservation,
     status: ReservationStatus,
-    animalStatus: AnimalStatus,
+    offerStatus: OfferStatus,
     condition: Prisma.ReservationWhereInput = {},
   ) {
     return prisma.$transaction(async (tx) => {
@@ -103,7 +97,7 @@ export class PrismaReservationRepository implements ReservationRepository {
         return false;
       }
 
-      await tx.animal.update({ where: { id: reservation.animalId }, data: { status: animalStatus } });
+      await tx.offer.update({ where: { id: reservation.offerId }, data: { status: offerStatus } });
       return true;
     });
   }

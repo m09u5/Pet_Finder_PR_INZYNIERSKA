@@ -1,24 +1,24 @@
 import type { Request, Response } from "express";
-import type { ListBreedersQuery, UpdateVerificationStatusInput } from "@pet-finder/shared";
-import * as breederService from "../services/breeder.service";
+import type { ListBreedingsForAdminQuery, UpdateVerificationStatusInput } from "@pet-finder/shared";
+import * as breedingService from "../services/breeding.service";
 import { asyncHandler } from "../utils/asyncHandler";
 import { HttpStatus } from "../utils/httpStatus";
-import { toBreederProfileWithOwner } from "../utils/publicBreederProfile";
+import { toBreedingWithOwner } from "../utils/publicBreeding";
 
-export const listBreeders = asyncHandler(async (req: Request, res: Response) => {
-  const query = req.query as unknown as ListBreedersQuery;
-  const result = await breederService.listBreedersForAdmin(query);
+export const listBreedings = asyncHandler(async (req: Request, res: Response) => {
+  const query = req.query as unknown as ListBreedingsForAdminQuery;
+  const result = await breedingService.listBreedingsForAdmin(query);
 
   res.status(HttpStatus.OK).json({
-    items: result.items.map(toBreederProfileWithOwner),
+    items: result.items.map(toBreedingWithOwner),
     total: result.total,
     page: result.page,
     limit: result.limit,
   });
 });
 
-export const updateBreederVerification = asyncHandler(async (req: Request, res: Response) => {
+export const updateVerification = asyncHandler(async (req: Request, res: Response) => {
   const input = req.body as UpdateVerificationStatusInput;
-  const breeder = await breederService.setBreederVerificationStatus(req.params.id, input);
-  res.status(HttpStatus.OK).json({ breeder: toBreederProfileWithOwner(breeder) });
+  const breeding = await breedingService.setVerificationStatus(req.params.id, input);
+  res.status(HttpStatus.OK).json({ breeding: toBreedingWithOwner(breeding) });
 });

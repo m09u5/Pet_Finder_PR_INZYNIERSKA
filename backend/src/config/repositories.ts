@@ -1,9 +1,9 @@
-import type { BreederRepository } from "../repositories/breeder.repository";
+import type { BreedingRepository } from "../repositories/breeding.repository";
 import type { ConversationRepository } from "../repositories/conversation.repository";
 import type { HealthRepository } from "../repositories/health.repository";
 import type { ImageRepository } from "../repositories/image.repository";
 import type { OfferRepository } from "../repositories/offer.repository";
-import { PrismaBreederRepository } from "../repositories/prisma/breeder.prisma";
+import { PrismaBreedingRepository } from "../repositories/prisma/breeding.prisma";
 import { PrismaConversationRepository } from "../repositories/prisma/conversation.prisma";
 import { PrismaHealthRepository } from "../repositories/prisma/health.prisma";
 import { PrismaImageRepository } from "../repositories/prisma/image.prisma";
@@ -15,7 +15,7 @@ import type { ReservationRepository } from "../repositories/reservation.reposito
 import type { TokenRepository } from "../repositories/token.repository";
 import type { UserRepository } from "../repositories/user.repository";
 
-export const breederRepository: BreederRepository = new PrismaBreederRepository();
+export const breedingRepository: BreedingRepository = new PrismaBreedingRepository();
 export const conversationRepository: ConversationRepository = new PrismaConversationRepository();
 export const healthRepository: HealthRepository = new PrismaHealthRepository();
 export const imageRepository: ImageRepository = new PrismaImageRepository();

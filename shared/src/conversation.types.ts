@@ -9,8 +9,7 @@ export interface PublicMessage {
 
 export interface PublicConversation {
   id: string;
-  offerId: string;
-  offerTitle: string;
+  breedingId: string;
   breedingName: string;
   customerId: string;
   customerName: string;

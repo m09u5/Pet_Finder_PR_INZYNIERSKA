@@ -55,15 +55,15 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-describe("GET /api/admin/breeders", () => {
+describe("GET /api/admin/breedings", () => {
   it("returns 401 without a session", async () => {
-    const response = await request(app).get("/api/admin/breeders");
+    const response = await request(app).get("/api/admin/breedings");
     expect(response.status).toBe(401);
   });
 
   it("returns 403 for a CUSTOMER", async () => {
     const agent = await loginAgent(customerEmail, customerPassword);
-    const response = await agent.get("/api/admin/breeders");
+    const response = await agent.get("/api/admin/breedings");
     expect(response.status).toBe(403);
     expect(response.body.error.code).toBe("INSUFFICIENT_ROLE");
   });
@@ -78,8 +78,8 @@ describe("GET /api/admin/breeders", () => {
         password: "correct-horse-battery-staple",
         firstName: "Anna",
         lastName: "Hodowca",
-        breederProfile: {
-          breedingName: "Hodowla Testowa",
+        breeding: {
+          name: "Hodowla Testowa",
           street: "ul. Warszawska 1",
           city: "Warszawa",
           postalCode: "00-001",
@@ -87,7 +87,7 @@ describe("GET /api/admin/breeders", () => {
       });
 
     const agent = await loginAgent(adminEmail, adminPassword);
-    const response = await agent.get("/api/admin/breeders?status=PENDING");
+    const response = await agent.get("/api/admin/breedings?status=PENDING");
 
     expect(response.status).toBe(200);
     const found = response.body.items.find((item: { owner: { id: string } }) => item.owner.id === registerResponse.body.user.id);
@@ -97,10 +97,10 @@ describe("GET /api/admin/breeders", () => {
   });
 });
 
-describe("PATCH /api/admin/breeders/:id/verification", () => {
+describe("PATCH /api/admin/breedings/:id/verification", () => {
   it("returns 403 for a CUSTOMER", async () => {
     const agent = await loginAgent(customerEmail, customerPassword);
-    const response = await agent.patch("/api/admin/breeders/00000000-0000-0000-0000-000000000000/verification").send({
+    const response = await agent.patch("/api/admin/breedings/00000000-0000-0000-0000-000000000000/verification").send({
       status: "VERIFIED",
     });
     expect(response.status).toBe(403);
@@ -108,21 +108,21 @@ describe("PATCH /api/admin/breeders/:id/verification", () => {
 
   it("returns 400 for an invalid status value", async () => {
     const agent = await loginAgent(adminEmail, adminPassword);
-    const response = await agent.patch("/api/admin/breeders/00000000-0000-0000-0000-000000000000/verification").send({
+    const response = await agent.patch("/api/admin/breedings/00000000-0000-0000-0000-000000000000/verification").send({
       status: "PENDING",
     });
     expect(response.status).toBe(400);
   });
 
-  it("returns 404 for a non-existent breeder profile", async () => {
+  it("returns 404 for a non-existent breeding", async () => {
     const agent = await loginAgent(adminEmail, adminPassword);
-    const response = await agent.patch("/api/admin/breeders/00000000-0000-0000-0000-000000000000/verification").send({
+    const response = await agent.patch("/api/admin/breedings/00000000-0000-0000-0000-000000000000/verification").send({
       status: "VERIFIED",
     });
     expect(response.status).toBe(404);
   });
 
-  it("lets an ADMIN verify a breeder", async () => {
+  it("lets an ADMIN verify a breeding", async () => {
     const breederEmail = uniqueEmail("breeder-to-verify");
     const registerResponse = await request(app)
       .post("/api/auth/register")
@@ -132,27 +132,27 @@ describe("PATCH /api/admin/breeders/:id/verification", () => {
         password: "correct-horse-battery-staple",
         firstName: "Piotr",
         lastName: "Hodowca",
-        breederProfile: {
-          breedingName: "Hodowla Do Weryfikacji",
+        breeding: {
+          name: "Hodowla Do Weryfikacji",
           street: "ul. Kwiatowa 12",
           city: "Kraków",
           postalCode: "30-001",
         },
       });
 
-    const breederProfile = await prisma.breederProfile.findUnique({
-      where: { userId: registerResponse.body.user.id },
+    const breeding = await prisma.breeding.findUnique({
+      where: { ownerId: registerResponse.body.user.id },
     });
 
     const agent = await loginAgent(adminEmail, adminPassword);
-    const response = await agent.patch(`/api/admin/breeders/${breederProfile!.id}/verification`).send({
+    const response = await agent.patch(`/api/admin/breedings/${breeding!.id}/verification`).send({
       status: "VERIFIED",
     });
 
     expect(response.status).toBe(200);
-    expect(response.body.breeder.verificationStatus).toBe("VERIFIED");
+    expect(response.body.breeding.verificationStatus).toBe("VERIFIED");
 
-    const updated = await prisma.breederProfile.findUnique({ where: { id: breederProfile!.id } });
+    const updated = await prisma.breeding.findUnique({ where: { id: breeding!.id } });
     expect(updated?.verificationStatus).toBe("VERIFIED");
   });
 });

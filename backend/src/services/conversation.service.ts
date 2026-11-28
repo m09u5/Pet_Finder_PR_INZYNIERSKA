@@ -1,19 +1,19 @@
 import type { CreateConversationInput, ListMessagesQuery, SendMessageInput, UserRole } from "@pet-finder/shared";
-import { conversationRepository, offerRepository } from "../config/repositories";
+import { breedingRepository, conversationRepository } from "../config/repositories";
 import { toPublicMessage } from "../utils/publicMessage";
-import { assertParticipant, requireActiveOffer } from "../utils/validators/conversation.validators";
+import { assertParticipant } from "../utils/validators/conversation.validators";
 import { requireFound } from "../utils/validators/found.validators";
 import { pushMessageToUsers } from "../websocket/chat.ws";
 
 export async function startConversation(customerId: string, input: CreateConversationInput) {
-  const offer = requireActiveOffer(await offerRepository.findById(input.offerId));
+  const breeding = requireFound(await breedingRepository.findById(input.breedingId), "Hodowla nie istnieje");
 
-  const existing = await conversationRepository.findByOfferAndCustomer(input.offerId, customerId);
+  const existing = await conversationRepository.findByBreedingAndCustomer(breeding.id, customerId);
   if (existing) {
     return { conversation: existing, created: false };
   }
 
-  const conversation = await conversationRepository.create(input.offerId, customerId, offer.breeder.userId);
+  const conversation = await conversationRepository.create(breeding.id, customerId, breeding.ownerId);
   return { conversation, created: true };
 }
 

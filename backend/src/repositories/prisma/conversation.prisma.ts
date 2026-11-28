@@ -2,7 +2,7 @@ import { prisma } from "../../config/prisma";
 import type { ConversationRepository } from "../conversation.repository";
 
 const conversationInclude = {
-  offer: { select: { id: true, title: true, breeder: { select: { breedingName: true } } } },
+  breeding: { select: { id: true, name: true } },
   customer: { select: { id: true, firstName: true, lastName: true } },
   messages: { orderBy: { createdAt: "desc" as const }, take: 1 },
 } as const;
@@ -12,16 +12,16 @@ export class PrismaConversationRepository implements ConversationRepository {
     return prisma.conversation.findUnique({ where: { id }, include: conversationInclude });
   }
 
-  findByOfferAndCustomer(offerId: string, customerId: string) {
+  findByBreedingAndCustomer(breedingId: string, customerId: string) {
     return prisma.conversation.findUnique({
-      where: { offerId_customerId: { offerId, customerId } },
+      where: { breedingId_customerId: { breedingId, customerId } },
       include: conversationInclude,
     });
   }
 
-  create(offerId: string, customerId: string, breederUserId: string) {
+  create(breedingId: string, customerId: string, breederUserId: string) {
     return prisma.conversation.create({
-      data: { offerId, customerId, breederId: breederUserId },
+      data: { breedingId, customerId, breederId: breederUserId },
       include: conversationInclude,
     });
   }

@@ -1,8 +1,7 @@
-import type { Animal, Image, Offer } from "@prisma/client";
+import type { Image, Offer } from "@prisma/client";
 
 export type ImageWithOwner = Image & {
   offer: Offer | null;
-  animal: (Animal & { offer: Offer }) | null;
 };
 
 export interface StoredImage {
@@ -11,13 +10,13 @@ export interface StoredImage {
 }
 
 export interface NewImage extends StoredImage {
+  breedingId?: string;
   offerId?: string;
-  animalId?: string;
 }
 
 export interface ImageRepository {
   findByIdWithOwner(id: string): Promise<ImageWithOwner | null>;
-  countByAnimalId(animalId: string): Promise<number>;
+  countByOfferId(offerId: string): Promise<number>;
   createMany(images: NewImage[]): Promise<Image[]>;
   delete(id: string): Promise<void>;
 }

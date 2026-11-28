@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { useInvalidateOffers } from "@/hooks/useInvalidateOffers";
+import { useInvalidateBreedings } from "@/hooks/useInvalidateBreedings";
 import { apiUpload, ApiError } from "@/lib/api";
 import type { UseImageUploadResult } from "./image-uploader.types";
 
 export function useImageUpload(uploadUrl: string): UseImageUploadResult {
-  const invalidateOffers = useInvalidateOffers();
+  const invalidateBreedings = useInvalidateBreedings();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -15,7 +15,7 @@ export function useImageUpload(uploadUrl: string): UseImageUploadResult {
       const formData = new FormData();
       files.forEach((file) => formData.append("images", file));
       await apiUpload(uploadUrl, formData);
-      await invalidateOffers();
+      await invalidateBreedings();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Nie udało się przesłać zdjęć");
     } finally {
