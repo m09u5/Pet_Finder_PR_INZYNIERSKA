@@ -9,6 +9,8 @@ import {
   verifyEmailQuerySchema,
 } from "@pet-finder/shared";
 import * as authController from "../controllers/auth.controller";
+import { parseJsonBody } from "../middleware/parseJsonBody";
+import { uploadLogo } from "../middleware/upload";
 import { validateBody, validateQuery } from "../middleware/validate";
 import { TooManyRequestsError } from "../utils/AppError";
 
@@ -24,7 +26,14 @@ const authLimiter = rateLimit({
   },
 });
 
-authRouter.post("/register", authLimiter, validateBody(registerSchema), authController.register);
+authRouter.post(
+  "/register",
+  authLimiter,
+  uploadLogo,
+  parseJsonBody("account"),
+  validateBody(registerSchema),
+  authController.register,
+);
 authRouter.post("/login", authLimiter, validateBody(loginSchema), authController.login);
 authRouter.post("/logout", authController.logout);
 authRouter.post("/refresh", authController.refresh);

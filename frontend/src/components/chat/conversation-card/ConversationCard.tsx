@@ -8,7 +8,7 @@ export function ConversationCard({ conversation, title }: ConversationCardProps)
     <Link href={`/messages/${conversation.id}`} className={clsx(listCardClass, "hover:shadow")}>
       <div>
         <p className="font-medium">{title}</p>
-        <p className={mutedTextClass}>{conversation.offerTitle}</p>
+        {title !== conversation.breedingName && <p className={mutedTextClass}>{conversation.breedingName}</p>}
         {conversation.lastMessage && (
           <p className={clsx(mutedTextClass, "truncate max-w-md")}>{conversation.lastMessage.content}</p>
         )}

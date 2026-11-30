@@ -1,17 +1,17 @@
 import { useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useInvalidateOffers } from "@/hooks/useInvalidateOffers";
+import { useInvalidateBreedings } from "@/hooks/useInvalidateBreedings";
 
 export function useInvalidateReservations() {
   const queryClient = useQueryClient();
-  const invalidateOffers = useInvalidateOffers();
+  const invalidateBreedings = useInvalidateBreedings();
 
   return useCallback(async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["my-reservations"] }),
       queryClient.invalidateQueries({ queryKey: ["incoming-reservations"] }),
       queryClient.invalidateQueries({ queryKey: ["reservation"] }),
-      invalidateOffers(),
+      invalidateBreedings(),
     ]);
-  }, [queryClient, invalidateOffers]);
+  }, [queryClient, invalidateBreedings]);
 }

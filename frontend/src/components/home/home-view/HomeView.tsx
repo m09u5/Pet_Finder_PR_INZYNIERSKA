@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { OfferSection } from "@/components/offers/offer-section/OfferSection";
+import { BreedingSection } from "@/components/breedings/breeding-section/BreedingSection";
 import { useGeolocation } from "@/hooks/use-geolocation/useGeolocation";
 import { containerClass } from "@/styles/theme";
 import { getDistanceText, getRatingText, getStartingPriceText } from "./home-view.utils";
@@ -14,27 +14,27 @@ export function HomeView() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className={clsx(containerClass, "py-8")}>
-        <OfferSection
+        <BreedingSection
           title="Najbliżej ciebie"
           queryKey={["home-nearest", coords]}
           path={
             coords
-              ? `/api/offers?lat=${coords.lat}&lng=${coords.lng}&radiusKm=${NEAREST_RADIUS_KM}&sort=distance&limit=8`
+              ? `/api/breedings?lat=${coords.lat}&lng=${coords.lng}&radiusKm=${NEAREST_RADIUS_KM}&sort=distance&limit=8`
               : ""
           }
           enabled={status === "granted" && coords !== null}
           getOverlayTextAction={getDistanceText}
         />
-        <OfferSection
+        <BreedingSection
           title="Najwyżej oceniani hodowcy"
           queryKey={["home-top-rated"]}
-          path="/api/offers?limit=8"
+          path="/api/breedings?limit=8"
           getOverlayTextAction={getRatingText}
         />
-        <OfferSection
+        <BreedingSection
           title="Sprawdź również"
           queryKey={["home-more"]}
-          path="/api/offers?sort=price_asc&limit=8"
+          path="/api/breedings?sort=price_asc&limit=8"
           getOverlayTextAction={getStartingPriceText}
         />
       </div>

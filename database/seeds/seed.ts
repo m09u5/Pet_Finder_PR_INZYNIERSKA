@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
-interface SeedAnimalInput {
+interface SeedOfferInput {
   name: string;
   sex: "MALE" | "FEMALE";
   birthDate: string;
@@ -23,7 +23,26 @@ interface SeedCatBreederInput {
   latitude: number;
   longitude: number;
   breed: string;
-  animals: SeedAnimalInput[];
+  offers: SeedOfferInput[];
+}
+
+async function seedOffer(breedingId: string, offer: SeedOfferInput & { breed: string }) {
+  const existing = await prisma.offer.findFirst({ where: { breedingId, name: offer.name } });
+  if (existing) return;
+
+  await prisma.offer.create({
+    data: {
+      breedingId,
+      name: offer.name,
+      species: "cat",
+      breed: offer.breed,
+      sex: offer.sex,
+      birthDate: new Date(offer.birthDate),
+      description: offer.description,
+      price: offer.price,
+      status: "AVAILABLE",
+    },
+  });
 }
 
 async function seedCatBreeder(input: SeedCatBreederInput) {
@@ -41,8 +60,8 @@ async function seedCatBreeder(input: SeedCatBreederInput) {
     },
   });
 
-  const profile = await prisma.breederProfile.upsert({
-    where: { userId: user.id },
+  const breeding = await prisma.breeding.upsert({
+    where: { ownerId: user.id },
     update: {
       street: input.street,
       city: input.city,
@@ -51,8 +70,8 @@ async function seedCatBreeder(input: SeedCatBreederInput) {
       longitude: input.longitude,
     },
     create: {
-      userId: user.id,
-      breedingName: input.breedingName,
+      ownerId: user.id,
+      name: input.breedingName,
       description: input.description,
       verificationStatus: "VERIFIED",
       street: input.street,
@@ -63,35 +82,8 @@ async function seedCatBreeder(input: SeedCatBreederInput) {
     },
   });
 
-  let offer = await prisma.offer.findUnique({ where: { breederId: profile.id } });
-  if (!offer) {
-    offer = await prisma.offer.create({
-      data: {
-        breederId: profile.id,
-        title: `Zwierzęta z hodowli ${input.breedingName}`,
-        status: "ACTIVE",
-      },
-    });
-  }
-
-  for (const animal of input.animals) {
-    const existing = await prisma.animal.findFirst({ where: { offerId: offer.id, name: animal.name } });
-    if (!existing) {
-      await prisma.animal.create({
-        data: {
-          breederId: profile.id,
-          offerId: offer.id,
-          name: animal.name,
-          species: "cat",
-          breed: input.breed,
-          sex: animal.sex,
-          birthDate: new Date(animal.birthDate),
-          description: animal.description,
-          price: animal.price,
-          status: "AVAILABLE",
-        },
-      });
-    }
+  for (const offer of input.offers) {
+    await seedOffer(breeding.id, { ...offer, breed: input.breed });
   }
 
   console.log(`  ${input.email} / Breeder123! (VERIFIED, ${input.breedingName}, ${input.breed})`);
@@ -140,8 +132,8 @@ async function main() {
     },
   });
 
-  const breederProfile = await prisma.breederProfile.upsert({
-    where: { userId: breederUser.id },
+  const breeding = await prisma.breeding.upsert({
+    where: { ownerId: breederUser.id },
     update: {
       street: "ul. Świdnicka 8",
       city: "Wrocław",
@@ -150,8 +142,8 @@ async function main() {
       longitude: 17.0385,
     },
     create: {
-      userId: breederUser.id,
-      breedingName: "Kocia Przystań",
+      ownerId: breederUser.id,
+      name: "Kocia Przystań",
       description: "Rodzinna hodowla kotów rasy ragdoll.",
       verificationStatus: "VERIFIED",
       street: "ul. Świdnicka 8",
@@ -162,47 +154,22 @@ async function main() {
     },
   });
 
-  let offer = await prisma.offer.findUnique({ where: { breederId: breederProfile.id } });
-  if (!offer) {
-    offer = await prisma.offer.create({
-      data: {
-        breederId: breederProfile.id,
-        title: "Zwierzęta z hodowli Kocia Przystań",
-        status: "ACTIVE",
-        animals: {
-          create: {
-            breederId: breederProfile.id,
-            name: "Luna",
-            species: "cat",
-            breed: "Ragdoll",
-            sex: "FEMALE",
-            birthDate: new Date("2024-03-15"),
-            description: "Towarzyska, przyjazna dzieciom, odrobaczona i zaszczepiona.",
-            price: 3500,
-            status: "AVAILABLE",
-          },
-        },
-      },
-    });
-  }
-
-  const milo = await prisma.animal.findFirst({ where: { offerId: offer.id, name: "Milo" } });
-  if (!milo) {
-    await prisma.animal.create({
-      data: {
-        breederId: breederProfile.id,
-        offerId: offer.id,
-        name: "Milo",
-        species: "cat",
-        breed: "Ragdoll",
-        sex: "MALE",
-        birthDate: new Date("2024-04-02"),
-        description: "Spokojny, przytulaśny kocur, przyzwyczajony do kuwety.",
-        price: 3800,
-        status: "AVAILABLE",
-      },
-    });
-  }
+  await seedOffer(breeding.id, {
+    name: "Luna",
+    breed: "Ragdoll",
+    sex: "FEMALE",
+    birthDate: "2024-03-15",
+    description: "Towarzyska, przyjazna dzieciom, odrobaczona i zaszczepiona.",
+    price: 3500,
+  });
+  await seedOffer(breeding.id, {
+    name: "Milo",
+    breed: "Ragdoll",
+    sex: "MALE",
+    birthDate: "2024-04-02",
+    description: "Spokojny, przytulaśny kocur, przyzwyczajony do kuwety.",
+    price: 3800,
+  });
 
   await seedCatBreeder({
     email: "breeder-british@petfinder.local",
@@ -216,7 +183,7 @@ async function main() {
     latitude: 51.11,
     longitude: 17.03,
     breed: "British Shorthair",
-    animals: [
+    offers: [
       {
         name: "Whiskey",
         sex: "MALE",
@@ -246,7 +213,7 @@ async function main() {
     latitude: 51.12,
     longitude: 16.98,
     breed: "Norweski Leśny",
-    animals: [
+    offers: [
       {
         name: "Thor",
         sex: "MALE",
@@ -276,7 +243,7 @@ async function main() {
     latitude: 51.105,
     longitude: 17.025,
     breed: "Maine Coon",
-    animals: [
+    offers: [
       {
         name: "Simba",
         sex: "MALE",

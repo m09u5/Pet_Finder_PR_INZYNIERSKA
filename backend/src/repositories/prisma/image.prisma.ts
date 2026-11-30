@@ -3,14 +3,11 @@ import type { ImageRepository, NewImage } from "../image.repository";
 
 export class PrismaImageRepository implements ImageRepository {
   findByIdWithOwner(id: string) {
-    return prisma.image.findUnique({
-      where: { id },
-      include: { offer: true, animal: { include: { offer: true } } },
-    });
+    return prisma.image.findUnique({ where: { id }, include: { offer: true } });
   }
 
-  countByAnimalId(animalId: string) {
-    return prisma.image.count({ where: { animalId } });
+  countByOfferId(offerId: string) {
+    return prisma.image.count({ where: { offerId } });
   }
 
   createMany(images: NewImage[]) {

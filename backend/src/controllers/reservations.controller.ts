@@ -17,7 +17,7 @@ export const listMyReservations = asyncHandler(async (req: Request, res: Respons
 });
 
 export const listIncomingReservations = asyncHandler(async (req: Request, res: Response) => {
-  const reservations = await reservationService.listIncomingReservations(req.breederProfile!.id);
+  const reservations = await reservationService.listIncomingReservations(req.breeding!.id);
   res.status(HttpStatus.OK).json({ reservations: reservations.map(toPublicReservation) });
 });
 
@@ -33,7 +33,7 @@ export const payReservation = asyncHandler(async (req: Request, res: Response) =
 });
 
 export const confirmReservation = asyncHandler(async (req: Request, res: Response) => {
-  const reservation = await reservationService.confirmReservation(req.params.id, req.breederProfile!.id);
+  const reservation = await reservationService.confirmReservation(req.params.id, req.breeding!.id);
   res.status(HttpStatus.OK).json({ reservation: toPublicReservation(reservation) });
 });
 
@@ -41,7 +41,7 @@ export const cancelReservation = asyncHandler(async (req: Request, res: Response
   const reservation = await reservationService.cancelReservation(
     req.params.id,
     req.user!.id,
-    req.breederProfile?.id ?? null,
+    req.breeding?.id ?? null,
   );
   res.status(HttpStatus.OK).json({ reservation: toPublicReservation(reservation) });
 });

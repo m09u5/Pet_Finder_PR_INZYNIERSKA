@@ -13,7 +13,7 @@ export function ReservationCard({ reservation, details, children }: ReservationC
     <div className={listCardClass}>
       <div>
         <Link href={`/offers/${reservation.offer.id}`} className="font-medium hover:underline">
-          {reservation.animal.name} — {reservation.animal.breed}
+          {reservation.offer.name} — {reservation.offer.breed}
         </Link>
         <p className={mutedTextClass}>{details}</p>
         <p className={mutedTextClass}>

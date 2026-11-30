@@ -9,17 +9,16 @@ export interface PublicReservation {
   paymentDeadline: string;
   isExpired: boolean;
   depositAmount: number;
-  animal: {
+  offer: {
     id: string;
     name: string;
     species: string;
     breed: string;
     price: number;
   };
-  offer: {
+  breeding: {
     id: string;
-    title: string;
-    breedingName: string;
+    name: string;
     street: string;
     city: string;
     postalCode: string;

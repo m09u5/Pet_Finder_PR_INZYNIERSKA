@@ -1,8 +1,11 @@
+import crypto from "node:crypto";
 import type { RegisterInput } from "@pet-finder/shared";
-import { breederRepository, tokenRepository, userRepository } from "../config/repositories";
+import { breedingRepository, tokenRepository, userRepository } from "../config/repositories";
+import type { NewBreeding, NewUser } from "../repositories/user.repository";
 import { hashPassword } from "../utils/password";
 import { readRefreshToken } from "../utils/jwt";
 import { createSessionTokens } from "../utils/sessionTokens";
+import { breedingLogoFolder } from "../utils/storageFolders";
 import { generateToken, hashToken } from "../utils/token";
 import {
   assertEmailAvailable,
@@ -15,33 +18,49 @@ import {
 import { requireFound } from "../utils/validators/found.validators";
 import { sendPasswordResetEmail, sendVerificationEmail } from "./email.service";
 import { geocodeAddress } from "./geocoding.service";
+import { saveWithStoredImages } from "./image.service";
 
 const EMAIL_VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
 const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
 
-export async function registerUser(input: RegisterInput) {
+export async function registerUser(input: RegisterInput, logoFiles: Express.Multer.File[]) {
   assertEmailAvailable(await userRepository.findByEmail(input.email));
 
-  const user = await userRepository.create({
+  const account = {
     email: input.email,
     passwordHash: await hashPassword(input.password),
     firstName: input.firstName,
     lastName: input.lastName,
     phone: input.phone,
     role: input.role,
-    breederProfile: input.role === "BREEDER" ? input.breederProfile : undefined,
-  });
+  };
 
-  if (input.role === "BREEDER") {
-    const { street, city, postalCode } = input.breederProfile;
-    const coordinates = await geocodeAddress(street, city, postalCode);
-    if (coordinates) {
-      await breederRepository.updateCoordinates(user.id, coordinates);
-    }
-  }
+  const user =
+    input.role === "BREEDER"
+      ? await createBreederAccount(account, input.breeding, logoFiles)
+      : await userRepository.create(account);
 
   await issueEmailVerificationToken(user.id, user.email);
 
+  return user;
+}
+
+async function createBreederAccount(
+  account: NewUser,
+  details: Omit<NewBreeding, "id" | "logo">,
+  logoFiles: Express.Multer.File[],
+) {
+  const id = crypto.randomUUID();
+  const user = await saveWithStoredImages(
+    logoFiles,
+    ([logo]) => userRepository.create({ ...account, breeding: { ...details, id, logo } }),
+    breedingLogoFolder(id),
+  );
+
+  const coordinates = await geocodeAddress(details.street, details.city, details.postalCode);
+  if (coordinates) {
+    await breedingRepository.updateCoordinates(id, coordinates);
+  }
   return user;
 }
 

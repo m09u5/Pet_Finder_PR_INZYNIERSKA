@@ -25,14 +25,8 @@ enum AnimalSex {
   FEMALE
 }
 
-enum AnimalStatus {
-  AVAILABLE
-  RESERVED
-  SOLD
-}
-
 enum OfferStatus {
-  ACTIVE
+  AVAILABLE
   RESERVED
   SOLD
   INACTIVE
@@ -58,7 +52,7 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  breederProfile          BreederProfile?
+  breeding                Breeding?
   reservations            Reservation[]
   conversationsAsCustomer Conversation[]        @relation("CustomerConversations")
   conversationsAsBreeder  Conversation[]        @relation("BreederConversations")
@@ -69,37 +63,36 @@ model User {
   @@map("users")
 }
 
-model BreederProfile {
-  id                  String             @id @default(uuid())
-  userId              String             @unique
-  user                User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  breedingName        String
-  description         String?
-  verificationStatus  VerificationStatus @default(PENDING)
-  street              String
-  city                String
-  postalCode          String
-  logoUrl             String?
-  logoStoragePath     String?
-  latitude            Float?
-  longitude           Float?
-  createdAt           DateTime           @default(now())
-  updatedAt           DateTime           @updatedAt
+model Breeding {
+  id                 String             @id @default(uuid())
+  ownerId            String             @unique
+  owner              User               @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name               String
+  description        String?
+  verificationStatus VerificationStatus @default(PENDING)
+  street             String
+  city               String
+  postalCode         String
+  logoUrl            String?
+  logoStoragePath    String?
+  latitude           Float?
+  longitude          Float?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
 
-  animals Animal[]
-  offer   Offer?
+  offers        Offer[]
+  images        Image[]
+  conversations Conversation[]
 
   @@index([verificationStatus])
   @@index([city])
-  @@map("breeder_profiles")
+  @@map("breedings")
 }
 
-model Animal {
-  id          String       @id @default(uuid())
-  breederId   String
-  breeder     BreederProfile @relation(fields: [breederId], references: [id], onDelete: Cascade)
-  offerId     String
-  offer       Offer        @relation(fields: [offerId], references: [id], onDelete: Cascade)
+model Offer {
+  id          String      @id @default(uuid())
+  breedingId  String
+  breeding    Breeding    @relation(fields: [breedingId], references: [id], onDelete: Cascade)
   name        String
   species     String
   breed       String
@@ -108,77 +101,57 @@ model Animal {
   description String?
   motherName  String?
   fatherName  String?
-  price       Decimal      @db.Decimal(10, 2)
-  status      AnimalStatus @default(AVAILABLE)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  price       Decimal     @db.Decimal(10, 2)
+  status      OfferStatus @default(AVAILABLE)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
 
   reservations Reservation[]
   images       Image[]
 
   @@index([species, breed])
-  @@index([breederId])
-  @@index([offerId])
+  @@index([breedingId])
   @@index([status])
-  @@map("animals")
-}
-
-model Offer {
-  id          String      @id @default(uuid())
-  breederId   String      @unique
-  breeder     BreederProfile @relation(fields: [breederId], references: [id], onDelete: Cascade)
-  title       String
-  description String?
-  status      OfferStatus @default(ACTIVE)
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-
-  animals       Animal[]
-  images        Image[]
-  conversations Conversation[]
-
-  @@index([status])
-  @@index([createdAt])
   @@map("offers")
 }
 
 model Image {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
+  breedingId  String?
+  breeding    Breeding? @relation(fields: [breedingId], references: [id], onDelete: Cascade)
   offerId     String?
-  offer       Offer?   @relation(fields: [offerId], references: [id], onDelete: Cascade)
-  animalId    String?
-  animal      Animal?  @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  offer       Offer?    @relation(fields: [offerId], references: [id], onDelete: Cascade)
   url         String
   storagePath String
-  createdAt   DateTime @default(now())
+  createdAt   DateTime  @default(now())
 
+  @@index([breedingId])
   @@index([offerId])
-  @@index([animalId])
   @@map("images")
 }
 
 model Reservation {
-  id         String            @id @default(uuid())
-  animalId   String
-  animal     Animal            @relation(fields: [animalId], references: [id], onDelete: Cascade)
-  customerId String
-  customer   User              @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  status     ReservationStatus @default(PENDING)
-  pickupDate    DateTime?      @db.Date
-  depositAmount Decimal?       @db.Decimal(10, 2)
+  id            String            @id @default(uuid())
+  offerId       String
+  offer         Offer             @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  customerId    String
+  customer      User              @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  status        ReservationStatus @default(PENDING)
+  pickupDate    DateTime?         @db.Date
+  depositAmount Decimal?          @db.Decimal(10, 2)
   paidAt        DateTime?
-  createdAt  DateTime          @default(now())
-  updatedAt  DateTime          @updatedAt
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
 
   @@index([customerId])
-  @@index([animalId])
+  @@index([offerId])
   @@map("reservations")
 }
 
 model Conversation {
   id         String   @id @default(uuid())
-  offerId    String
-  offer      Offer    @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  breedingId String
+  breeding   Breeding @relation(fields: [breedingId], references: [id], onDelete: Cascade)
   customerId String
   customer   User     @relation("CustomerConversations", fields: [customerId], references: [id], onDelete: Cascade)
   breederId  String
@@ -187,7 +160,7 @@ model Conversation {
 
   messages Message[]
 
-  @@unique([offerId, customerId])
+  @@unique([breedingId, customerId])
   @@index([customerId])
   @@index([breederId])
   @@map("conversations")

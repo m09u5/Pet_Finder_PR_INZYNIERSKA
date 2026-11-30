@@ -1,30 +1,13 @@
-import type { Animal, BreederProfile, Image, Offer } from "@prisma/client";
+import type { Breeding, Image, Offer } from "@prisma/client";
 import type { AnimalSex, OfferStatus } from "@pet-finder/shared";
-import type { Coordinates } from "./breeder.repository";
 import type { StoredImage } from "./image.repository";
 
-export type AnimalWithImages = Animal & { images: Image[] };
-
-export type OfferWithRelations = Offer & {
-  animals: AnimalWithImages[];
+export type OfferDetails = Offer & {
   images: Image[];
-  breeder: Pick<
-    BreederProfile,
-    | "id"
-    | "userId"
-    | "breedingName"
-    | "description"
-    | "street"
-    | "city"
-    | "postalCode"
-    | "logoUrl"
-    | "latitude"
-    | "longitude"
-    | "verificationStatus"
-  >;
+  breeding: Breeding;
 };
 
-export interface AnimalFields {
+export interface OfferFields {
   name: string;
   species: string;
   breed: string;
@@ -36,34 +19,16 @@ export interface AnimalFields {
   price: number;
 }
 
-export interface OfferSearchCriteria {
-  keywords?: string;
-  species?: string;
-  breed?: string;
-  sex?: AnimalSex;
-  minPrice?: number;
-  maxPrice?: number;
-}
-
-export interface BreederDistance {
-  breederId: string;
-  distanceKm: number;
-}
-
 export interface NewOffer {
-  breederId: string;
-  title: string;
-  animal: AnimalFields;
+  breedingId: string;
+  offer: OfferFields;
   images: StoredImage[];
 }
 
 export interface OfferRepository {
-  findById(id: string): Promise<OfferWithRelations | null>;
-  findByBreederId(breederId: string): Promise<OfferWithRelations | null>;
-  search(criteria: OfferSearchCriteria): Promise<OfferWithRelations[]>;
-  getDistancesForBreeders(breederIds: string[], origin: Coordinates): Promise<BreederDistance[]>;
-  createWithAnimal(offer: NewOffer): Promise<OfferWithRelations>;
-  addAnimal(offerId: string, breederId: string, animal: AnimalFields, images: StoredImage[]): Promise<Animal>;
-  updateAnimal(animalId: string, patch: Partial<AnimalFields>): Promise<Animal>;
-  updateStatus(id: string, status: OfferStatus): Promise<OfferWithRelations>;
+  findById(id: string): Promise<OfferDetails | null>;
+  findFirstOfBreeding(breedingId: string): Promise<Offer | null>;
+  create(offer: NewOffer): Promise<Offer>;
+  update(id: string, patch: Partial<OfferFields>): Promise<Offer>;
+  updateStatus(id: string, status: OfferStatus): Promise<Offer>;
 }

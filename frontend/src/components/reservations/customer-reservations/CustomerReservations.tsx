@@ -23,7 +23,7 @@ export function CustomerReservations() {
         <ReservationCard
           key={reservation.id}
           reservation={reservation}
-          details={`${reservation.offer.breedingName} · ${formatPrice(reservation.animal.price)}`}
+          details={`${reservation.breeding.name} · ${formatPrice(reservation.offer.price)}`}
         >
           <Link
             href={`/reservations/${reservation.id}`}

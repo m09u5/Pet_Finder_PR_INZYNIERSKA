@@ -18,15 +18,8 @@ export const AnimalSex = {
 } as const;
 export type AnimalSex = (typeof AnimalSex)[keyof typeof AnimalSex];
 
-export const AnimalStatus = {
-  AVAILABLE: "AVAILABLE",
-  RESERVED: "RESERVED",
-  SOLD: "SOLD",
-} as const;
-export type AnimalStatus = (typeof AnimalStatus)[keyof typeof AnimalStatus];
-
 export const OfferStatus = {
-  ACTIVE: "ACTIVE",
+  AVAILABLE: "AVAILABLE",
   RESERVED: "RESERVED",
   SOLD: "SOLD",
   INACTIVE: "INACTIVE",

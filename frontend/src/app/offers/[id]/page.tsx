@@ -1,6 +1,6 @@
-import { OfferDetail } from "@/components/offers/offer-detail/OfferDetail";
+import { OfferPage } from "@/components/offers/offer-page/OfferPage";
 
-export default async function OfferDetailPage({ params }: PageProps<"/offers/[id]">) {
+export default async function OfferRoute({ params }: PageProps<"/offers/[id]">) {
   const { id } = await params;
-  return <OfferDetail offerId={id} />;
+  return <OfferPage offerId={id} />;
 }

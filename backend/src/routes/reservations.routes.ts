@@ -3,7 +3,7 @@ import { UserRole, createReservationSchema, payReservationSchema } from "@pet-fi
 import * as reservationsController from "../controllers/reservations.controller";
 import { authenticate } from "../middleware/authenticate";
 import { authorize } from "../middleware/authorize";
-import { attachBreederProfile, attachBreederProfileIfPresent } from "../middleware/breederProfile";
+import { attachBreeding, attachBreedingIfPresent } from "../middleware/breeding";
 import { validateBody } from "../middleware/validate";
 
 export const reservationsRouter = Router();
@@ -22,7 +22,7 @@ reservationsRouter.get(
   "/incoming",
   authenticate,
   authorize(UserRole.BREEDER),
-  attachBreederProfile,
+  attachBreeding,
   reservationsController.listIncomingReservations,
 );
 
@@ -40,13 +40,13 @@ reservationsRouter.patch(
   "/:id/confirm",
   authenticate,
   authorize(UserRole.BREEDER),
-  attachBreederProfile,
+  attachBreeding,
   reservationsController.confirmReservation,
 );
 
 reservationsRouter.patch(
   "/:id/cancel",
   authenticate,
-  attachBreederProfileIfPresent,
+  attachBreedingIfPresent,
   reservationsController.cancelReservation,
 );

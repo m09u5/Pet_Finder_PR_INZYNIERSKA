@@ -2,6 +2,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import request from "supertest";
 import { createApp } from "../src/app";
 import { prisma } from "../src/config/prisma";
+import { isStored, JPEG_BYTES, NOT_AN_IMAGE, removeUploadedFiles } from "./helpers/files";
 
 const app = createApp();
 const createdEmails: string[] = [];
@@ -13,6 +14,7 @@ function uniqueEmail(label: string) {
 }
 
 afterAll(async () => {
+  await removeUploadedFiles(createdEmails);
   await prisma.user.deleteMany({ where: { email: { in: createdEmails } } });
   await prisma.$disconnect();
 });
@@ -67,30 +69,55 @@ describe("POST /api/auth/register", () => {
     expect(response.body.error.code).toBe("VALIDATION_ERROR");
   });
 
-  it("registering as BREEDER creates a BreederProfile with PENDING verification status", async () => {
-    const email = uniqueEmail("breeder");
+  const breederAccount = (email: string) => ({
+    role: "BREEDER",
+    email,
+    password: "correct-horse-battery-staple",
+    firstName: "Anna",
+    lastName: "Hodowca",
+    breeding: {
+      name: "Hodowla Golden Dreams",
+      street: "ul. Warszawska 1",
+      city: "Warszawa",
+      postalCode: "00-001",
+    },
+  });
 
-    const response = await request(app)
-      .post("/api/auth/register")
-      .send({
-        role: "BREEDER",
-        email,
-        password: "correct-horse-battery-staple",
-        firstName: "Anna",
-        lastName: "Hodowca",
-        breederProfile: {
-          breedingName: "Hodowla Golden Dreams",
-          street: "ul. Warszawska 1",
-          city: "Warszawa",
-          postalCode: "00-001",
-        },
-      });
+  it("registering as BREEDER creates a breeding with PENDING verification status and no logo", async () => {
+    const response = await request(app).post("/api/auth/register").send(breederAccount(uniqueEmail("breeder")));
 
     expect(response.status).toBe(201);
 
-    const profile = await prisma.breederProfile.findUnique({ where: { userId: response.body.user.id } });
-    expect(profile?.verificationStatus).toBe("PENDING");
-    expect(profile?.breedingName).toBe("Hodowla Golden Dreams");
+    const breeding = await prisma.breeding.findUnique({ where: { ownerId: response.body.user.id } });
+    expect(breeding?.verificationStatus).toBe("PENDING");
+    expect(breeding?.name).toBe("Hodowla Golden Dreams");
+    expect(breeding?.logoUrl).toBeNull();
+  });
+
+  it("stores the logo sent while registering a breeder in the breeding's own folder", async () => {
+    const response = await request(app)
+      .post("/api/auth/register")
+      .field("account", JSON.stringify(breederAccount(uniqueEmail("breeder-logo"))))
+      .attach("logo", JPEG_BYTES, "logo.jpg");
+
+    expect(response.status).toBe(201);
+
+    const breeding = await prisma.breeding.findUniqueOrThrow({ where: { ownerId: response.body.user.id } });
+    expect(breeding.logoStoragePath).toMatch(new RegExp(`^breeder-logos/${breeding.id}/`));
+    expect(isStored(breeding.logoStoragePath!)).toBe(true);
+  });
+
+  it("creates no account when the registration logo is not an image", async () => {
+    const email = uniqueEmail("breeder-bad-logo");
+
+    const response = await request(app)
+      .post("/api/auth/register")
+      .field("account", JSON.stringify(breederAccount(email)))
+      .attach("logo", NOT_AN_IMAGE, "logo.jpg");
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("INVALID_FILE_TYPE");
+    expect(await prisma.user.findUnique({ where: { email } })).toBeNull();
   });
 });
 

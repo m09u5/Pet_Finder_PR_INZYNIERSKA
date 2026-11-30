@@ -5,9 +5,8 @@ import { toPublicMessage } from "./publicMessage";
 export function toPublicConversation(conversation: ConversationWithRelations): PublicConversation {
   return {
     id: conversation.id,
-    offerId: conversation.offer.id,
-    offerTitle: conversation.offer.title,
-    breedingName: conversation.offer.breeder.breedingName,
+    breedingId: conversation.breeding.id,
+    breedingName: conversation.breeding.name,
     customerId: conversation.customer.id,
     customerName: `${conversation.customer.firstName} ${conversation.customer.lastName}`,
     breederUserId: conversation.breederId,

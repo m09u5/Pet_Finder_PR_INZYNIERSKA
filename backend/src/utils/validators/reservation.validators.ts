@@ -1,22 +1,23 @@
-import type { AnimalWithOffer, ReservationWithRelations } from "../../repositories/reservation.repository";
+import type { Offer } from "@prisma/client";
+import type { ReservationWithRelations } from "../../repositories/reservation.repository";
 import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "../AppError";
 import { getPaymentDeadline } from "../reservationExpiry";
 
-export function animalNotAvailableError() {
-  return new ConflictError("To zwierzę nie jest już dostępne", "ANIMAL_NOT_AVAILABLE");
+export function offerNotAvailableError() {
+  return new ConflictError("To zwierzę nie jest już dostępne", "OFFER_NOT_AVAILABLE");
 }
 
-export function assertAnimalReservable(animal: AnimalWithOffer | null) {
-  if (!animal || animal.offer.status !== "ACTIVE") {
-    throw new NotFoundError("Zwierzę nie istnieje");
+export function assertOfferReservable(offer: Offer | null) {
+  if (!offer || offer.status === "INACTIVE") {
+    throw new NotFoundError("Oferta nie istnieje");
   }
-  if (animal.status !== "AVAILABLE") {
-    throw animalNotAvailableError();
+  if (offer.status !== "AVAILABLE") {
+    throw offerNotAvailableError();
   }
 }
 
-export function assertReservationOfBreeder(reservation: ReservationWithRelations, breederId: string) {
-  if (reservation.animal.breederId !== breederId) {
+export function assertReservationOfBreeding(reservation: ReservationWithRelations, breedingId: string) {
+  if (reservation.offer.breedingId !== breedingId) {
     throw new ForbiddenError("To nie jest rezerwacja Twojego zwierzęcia", "NOT_OWNER");
   }
 }
@@ -24,11 +25,11 @@ export function assertReservationOfBreeder(reservation: ReservationWithRelations
 export function assertReservationAccess(
   reservation: ReservationWithRelations,
   customerId: string,
-  breederId: string | null,
+  breedingId: string | null,
 ) {
   const isOwnCustomer = reservation.customerId === customerId;
-  const isOwnBreeder = breederId !== null && reservation.animal.breederId === breederId;
-  if (!isOwnCustomer && !isOwnBreeder) {
+  const isOwnBreeding = breedingId !== null && reservation.offer.breedingId === breedingId;
+  if (!isOwnCustomer && !isOwnBreeding) {
     throw new ForbiddenError("Brak dostępu do tej rezerwacji", "NOT_OWNER");
   }
 }

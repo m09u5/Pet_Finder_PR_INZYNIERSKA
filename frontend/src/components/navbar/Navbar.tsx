@@ -50,7 +50,7 @@ export function Navbar() {
                 Wyloguj
               </button>
               {user.role === "BREEDER" && (
-                <Link href="/breeder/offers" className={buttonClass()}>
+                <Link href="/breeder/breeding" className={buttonClass()}>
                   Moja hodowla
                 </Link>
               )}
