@@ -1,12 +1,11 @@
 import type { PublicBreedingSearchResult } from "@pet-finder/shared";
-import { STATIC_BREEDER_RATING } from "@/lib/staticRating";
 
 export function getDistanceText(breeding: PublicBreedingSearchResult) {
   return breeding.distanceKm !== null ? `tylko ${breeding.distanceKm.toFixed(0)} km` : "";
 }
 
-export function getRatingText() {
-  return `★ ${STATIC_BREEDER_RATING}`;
+export function getCityText(breeding: PublicBreedingSearchResult) {
+  return breeding.city;
 }
 
 export function getStartingPriceText(breeding: PublicBreedingSearchResult) {

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BreedingLocationMap } from "@/components/breedings/breeding-location-map/BreedingLocationMap";
 import { BreedingLogo } from "@/components/breedings/breeding-logo/BreedingLogo";
 import { MessageBreederButton } from "@/components/breedings/message-breeder-button/MessageBreederButton";
 import { EditableGallery } from "@/components/images/editable-gallery/EditableGallery";
@@ -42,6 +43,9 @@ export function OfferView({ offer, isOwner }: OfferViewProps) {
               </p>
             </div>
           </div>
+          {breeding.latitude !== null && breeding.longitude !== null && (
+            <BreedingLocationMap latitude={breeding.latitude} longitude={breeding.longitude} label={breeding.name} />
+          )}
           {!isOwner && <MessageBreederButton breedingId={breeding.id} />}
           <Link href={breedingHref} className="text-sm underline">
             Zobacz wszystkie oferty tej hodowli

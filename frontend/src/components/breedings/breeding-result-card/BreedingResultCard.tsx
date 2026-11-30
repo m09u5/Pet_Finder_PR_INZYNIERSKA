@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Image from "next/image";
-import { STATIC_BREEDER_RATING } from "@/lib/staticRating";
 import type { BreedingResultCardProps } from "./breeding-result-card.types";
 import { getAvailableOffersText } from "./breeding-result-card.utils";
 
@@ -21,7 +20,7 @@ export function BreedingResultCard({ breeding }: BreedingResultCardProps) {
       </div>
       <div className="p-3">
         <p className="text-sm text-gray-500 mb-1">
-          ★ {STATIC_BREEDER_RATING} · {breeding.city}
+          {breeding.city}
           {breeding.distanceKm !== null && ` · ${breeding.distanceKm.toFixed(0)} km od Ciebie`}
         </p>
         <p className="font-medium">{breeding.name}</p>
