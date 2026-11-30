@@ -1,9 +1,9 @@
-export function getAvailableOffersText(count: number) {
-  if (count === 1) return "1 dostępna oferta";
+function formatAmount(value: number) {
+  return value.toLocaleString("pl-PL");
+}
 
-  const lastDigit = count % 10;
-  const lastTwoDigits = count % 100;
-  const isFew = lastDigit >= 2 && lastDigit <= 4 && (lastTwoDigits < 12 || lastTwoDigits > 14);
-
-  return isFew ? `${count} dostępne oferty` : `${count} dostępnych ofert`;
+export function getPriceRangeText(minPrice: number, maxPrice: number) {
+  return minPrice === maxPrice
+    ? `${formatAmount(minPrice)} zł`
+    : `od ${formatAmount(minPrice)} do ${formatAmount(maxPrice)} zł`;
 }

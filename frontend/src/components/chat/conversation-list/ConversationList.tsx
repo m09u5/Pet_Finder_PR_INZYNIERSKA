@@ -24,7 +24,7 @@ export function ConversationList() {
           <ConversationCard
             key={conversation.id}
             conversation={conversation}
-            title={getOtherPartyName(conversation, user.role)}
+            title={getOtherPartyName(conversation, user.id)}
           />
         ))}
       </div>

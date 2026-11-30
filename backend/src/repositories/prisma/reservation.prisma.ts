@@ -18,6 +18,12 @@ export class PrismaReservationRepository implements ReservationRepository {
     return prisma.reservation.findUnique({ where: { id }, include: reservationInclude });
   }
 
+  countPendingForUser(userId: string) {
+    return prisma.reservation.count({
+      where: { status: "PENDING", OR: [{ customerId: userId }, { offer: { breeding: { ownerId: userId } } }] },
+    });
+  }
+
   listForCustomer(customerId: string) {
     return prisma.reservation.findMany({
       where: { customerId },

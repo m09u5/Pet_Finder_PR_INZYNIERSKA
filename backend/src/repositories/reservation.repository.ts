@@ -15,6 +15,7 @@ export interface ReservationPayment {
 
 export interface ReservationRepository {
   findById(id: string): Promise<ReservationWithRelations | null>;
+  countPendingForUser(userId: string): Promise<number>;
   listForCustomer(customerId: string): Promise<ReservationWithRelations[]>;
   listForBreeding(breedingId: string): Promise<ReservationWithRelations[]>;
   reserveOffer(offerId: string, customerId: string, validate: (offer: Offer | null) => void): Promise<Reservation>;

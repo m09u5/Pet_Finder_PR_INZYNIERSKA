@@ -1,6 +1,6 @@
 import type { PublicBreedingSearchResult } from "@pet-finder/shared";
 
-export interface BreedingsGridProps {
+export interface BreedingsListProps {
   breedings: PublicBreedingSearchResult[];
   isLoading: boolean;
   hasError: boolean;

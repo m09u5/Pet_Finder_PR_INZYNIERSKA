@@ -13,7 +13,8 @@
     "db:generate": "prisma generate --schema=../database/prisma/schema.prisma",
     "db:migrate": "prisma migrate dev --schema=../database/prisma/schema.prisma",
     "db:migrate:deploy": "prisma migrate deploy --schema=../database/prisma/schema.prisma",
-    "db:seed": "bun run ../database/seeds/seed.ts"
+    "db:seed": "bun run ../database/seeds/seed.ts",
+    "db:geocode": "bun run src/scripts/geocodeBreedings.ts"
   },
   "dependencies": {
     "@google-cloud/storage": "^7.14.0",

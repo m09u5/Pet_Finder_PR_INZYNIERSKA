@@ -23,7 +23,7 @@ export function ConversationThread({ conversationId }: ConversationThreadProps) 
   return (
     <div className={clsx(narrowPageClass, "w-full flex flex-col h-[calc(100vh-4rem)]")}>
       <div className="border-b border-gray-200 pb-3 mb-3">
-        <p className="font-medium">{getOtherPartyName(data.conversation, user.role)}</p>
+        <p className="font-medium">{getOtherPartyName(data.conversation, user.id)}</p>
         <Link href={`/breedings/${data.conversation.breedingId}`} className={clsx(mutedTextClass, "hover:underline")}>
           Strona hodowli {data.conversation.breedingName}
         </Link>

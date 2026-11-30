@@ -76,6 +76,7 @@ export function useBreedingsSearch(): UseBreedingsSearchResult {
     requestMyLocation,
     resetFilters,
     breedings: data?.items ?? [],
+    total: data?.total ?? null,
     isLoading,
     hasError: Boolean(error),
   };

@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import { BreedingDescription } from "@/components/breedings/breeding-description/BreedingDescription";
+import { BreedingLocationMap } from "@/components/breedings/breeding-location-map/BreedingLocationMap";
 import { BreedingLogo } from "@/components/breedings/breeding-logo/BreedingLogo";
 import { whiteBoxClass } from "@/styles/theme";
 import type { BreedingHeaderProps } from "./breeding-header.types";
@@ -24,6 +25,10 @@ export function BreedingHeader({ breeding, editable }: BreedingHeaderProps) {
         <br />
         {breeding.street}
       </address>
+
+      {breeding.latitude !== null && breeding.longitude !== null && (
+        <BreedingLocationMap latitude={breeding.latitude} longitude={breeding.longitude} label={breeding.name} />
+      )}
 
       <BreedingDescription description={breeding.description} editable={editable} />
     </div>

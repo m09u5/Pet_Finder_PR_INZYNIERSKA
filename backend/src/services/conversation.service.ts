@@ -1,4 +1,4 @@
-import type { CreateConversationInput, ListMessagesQuery, SendMessageInput, UserRole } from "@pet-finder/shared";
+import type { CreateConversationInput, ListMessagesQuery, SendMessageInput } from "@pet-finder/shared";
 import { breedingRepository, conversationRepository } from "../config/repositories";
 import { toPublicMessage } from "../utils/publicMessage";
 import { assertParticipant } from "../utils/validators/conversation.validators";
@@ -17,10 +17,8 @@ export async function startConversation(customerId: string, input: CreateConvers
   return { conversation, created: true };
 }
 
-export function listMyConversations(userId: string, role: UserRole) {
-  return role === "BREEDER"
-    ? conversationRepository.listForBreeder(userId)
-    : conversationRepository.listForCustomer(userId);
+export function listMyConversations(userId: string) {
+  return conversationRepository.listForUser(userId);
 }
 
 export async function getConversation(conversationId: string, userId: string) {

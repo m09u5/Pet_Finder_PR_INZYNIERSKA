@@ -22,6 +22,7 @@ export type BreedingsFilterChangeHandler = <K extends keyof BreedingsFilters>(ke
 
 export interface BreedingsSearchResponse {
   items: PublicBreedingSearchResult[];
+  total: number;
 }
 
 export interface UseBreedingsSearchResult {
@@ -33,6 +34,7 @@ export interface UseBreedingsSearchResult {
   requestMyLocation: () => void;
   resetFilters: () => void;
   breedings: PublicBreedingSearchResult[];
+  total: number | null;
   isLoading: boolean;
   hasError: boolean;
 }

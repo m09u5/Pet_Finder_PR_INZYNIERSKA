@@ -20,7 +20,7 @@ const baseRegisterFields = {
     .optional(),
 };
 
-const registerBreedingSchema = z.object({
+export const registerBreedingSchema = z.object({
   name: z.string().trim().min(2, "Nazwa hodowli jest wymagana").max(150),
   description: z.string().trim().max(2000).optional(),
   street: z.string().trim().min(1, "Ulica i numer są wymagane").max(150),

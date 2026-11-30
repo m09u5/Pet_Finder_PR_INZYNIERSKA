@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import type { ButtonClassOptions, IconButtonClassOptions } from "./theme.types";
 
-export const bodyClass = clsx("min-h-full flex flex-col bg-background text-foreground");
+export const bodyClass = clsx("min-h-screen flex flex-col bg-background text-foreground");
 
 export const containerClass = clsx("max-w-6xl mx-auto px-4");
 
@@ -32,6 +32,22 @@ export const listCardClass = clsx("border border-gray-200 rounded p-3 flex justi
 export const statusBadgeClass = clsx("inline-block px-3 py-1 rounded-full text-sm whitespace-nowrap");
 
 export const detailRowClass = clsx("flex justify-between gap-4 border-b border-gray-100 py-2 last:border-b-0");
+
+export const grayPageClass = clsx("min-h-full flex-1 bg-[#f2f4f5]");
+
+export const cardClass = clsx("bg-white border border-gray-200 rounded-xl p-5");
+
+export const cardTitleClass = clsx("text-lg font-semibold text-gray-900");
+
+export const boxedFieldClass = clsx(
+  "w-full h-11 bg-white border border-gray-300 rounded-lg px-3 text-sm text-gray-900",
+  "focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 disabled:text-gray-400",
+);
+
+export const inlineInputClass = clsx(
+  "bg-transparent border-b border-dashed border-gray-400 text-gray-900 placeholder:text-gray-400",
+  "focus:outline-none focus:border-solid focus:border-emerald-600",
+);
 
 export const mutedTextClass = clsx("text-sm text-gray-500");
 

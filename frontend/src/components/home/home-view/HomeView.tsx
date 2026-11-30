@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { BreedingSection } from "@/components/breedings/breeding-section/BreedingSection";
 import { useGeolocation } from "@/hooks/use-geolocation/useGeolocation";
 import { containerClass } from "@/styles/theme";
-import { getCityText, getDistanceText, getStartingPriceText } from "./home-view.utils";
+import { getDistanceText, getStartingPriceText } from "./home-view.utils";
 
 const NEAREST_RADIUS_KM = 200;
 
@@ -16,6 +16,7 @@ export function HomeView() {
       <div className={clsx(containerClass, "py-8")}>
         <BreedingSection
           title="Najbliżej ciebie"
+          size="large"
           queryKey={["home-nearest", coords]}
           path={
             coords
@@ -26,10 +27,11 @@ export function HomeView() {
           getOverlayTextAction={getDistanceText}
         />
         <BreedingSection
-          title="Najnowsze oferty"
+          title="Hodowle z nowymi ofertami"
+          size="large"
           queryKey={["home-newest"]}
           path="/api/breedings?sort=newest&limit=8"
-          getOverlayTextAction={getCityText}
+          getOverlayTextAction={getStartingPriceText}
         />
         <BreedingSection
           title="Sprawdź również"

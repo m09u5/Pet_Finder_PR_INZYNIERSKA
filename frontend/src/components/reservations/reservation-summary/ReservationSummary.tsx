@@ -1,5 +1,6 @@
 import Link from "next/link";
 import clsx from "clsx";
+import { getSpeciesLabel } from "@/components/offers/shared/offer.utils";
 import {
   formatDate,
   formatDateTime,
@@ -20,7 +21,7 @@ export function ReservationSummary({ reservation }: ReservationSummaryProps) {
           {offer.name}
         </Link>
         <p className="text-gray-600">
-          {offer.species} / {offer.breed} ·{" "}
+          {getSpeciesLabel(offer.species)}, {offer.breed} ·{" "}
           <Link href={`/breedings/${breeding.id}`} className="hover:underline">
             {breeding.name}
           </Link>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import { useAuth } from "@/context/AuthContext";
 import { PersonIcon } from "@/components/ui/icons/PersonIcon";
@@ -9,15 +10,17 @@ import { SearchBar } from "@/components/navbar/search-bar/SearchBar";
 
 export function Navbar() {
   const { user, loading, logout } = useAuth();
+  const pathname = usePathname();
+  const hasPageSearch = pathname === "/breedings";
 
   return (
     <nav className={surfaceBarClass}>
-      <div className={clsx(containerClass, "py-3 flex flex-wrap items-center gap-3")}>
+      <div className={clsx(containerClass, "py-3 min-h-[70px] flex flex-wrap items-center gap-3")}>
         <Link href="/" className="font-semibold text-lg text-gray-900 whitespace-nowrap">
           Pet Finder
         </Link>
 
-        <SearchBar />
+        {!hasPageSearch && <SearchBar />}
 
         <div className="ml-auto flex items-center gap-4 whitespace-nowrap text-sm">
           {loading ? null : user ? (

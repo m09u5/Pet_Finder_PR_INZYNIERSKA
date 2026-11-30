@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import type { Breeding } from "@prisma/client";
 import type {
   ListBreedingsForAdminQuery,
@@ -6,12 +7,13 @@ import type {
   UpdateVerificationStatusInput,
 } from "@pet-finder/shared";
 import { breedingRepository, imageRepository } from "../config/repositories";
+import type { NewBreeding } from "../repositories/user.repository";
 import { sortSearchResults, toSearchResult } from "../utils/breedingSearch";
 import { breedingLogoFolder } from "../utils/storageFolders";
 import { requireSearchCenter } from "../utils/validators/breeding.validators";
 import { requireFound } from "../utils/validators/found.validators";
 import { assertHasFiles } from "../utils/validators/image.validators";
-import { geocodeQuery } from "./geocoding.service";
+import { geocodeAddress, geocodeQuery } from "./geocoding.service";
 import { saveWithStoredImages } from "./image.service";
 import { deleteImage as deleteStoredImage } from "./storage.service";
 
@@ -85,6 +87,46 @@ export async function setVerificationStatus(breedingId: string, input: UpdateVer
 
 export function updateBreeding(breedingId: string, input: UpdateBreedingInput) {
   return breedingRepository.update(breedingId, input);
+}
+
+export async function createBreedingWithLogo<T>(
+  details: Omit<NewBreeding, "id" | "logo">,
+  logoFiles: Express.Multer.File[],
+  persist: (breeding: NewBreeding) => Promise<T>,
+) {
+  const id = crypto.randomUUID();
+  const result = await saveWithStoredImages(
+    logoFiles,
+    ([logo]) => persist({ ...details, id, logo }),
+    breedingLogoFolder(id),
+  );
+
+  const coordinates = await geocodeAddress(details.street, details.city, details.postalCode);
+  if (coordinates) {
+    await breedingRepository.updateCoordinates(id, coordinates);
+  }
+  return result;
+}
+
+export async function geocodeMissingBreedings() {
+  const results = [];
+  for (const breeding of await breedingRepository.findWithoutCoordinates()) {
+    const coordinates = await geocodeAddress(breeding.street, breeding.city, breeding.postalCode);
+    if (coordinates) {
+      await breedingRepository.updateCoordinates(breeding.id, coordinates);
+    }
+    results.push({ name: breeding.name, coordinates });
+  }
+  return results;
+}
+
+export async function listStoredFiles(breedingId: string) {
+  const breeding = requireFound(
+    await breedingRepository.findPage(breedingId, { includeInactiveOffers: true }),
+    "Hodowla nie istnieje",
+  );
+  const images = [...breeding.images, ...breeding.offers.flatMap((offer) => offer.images)];
+  return [...images.map((image) => image.storagePath), ...(breeding.logoStoragePath ? [breeding.logoStoragePath] : [])];
 }
 
 export function addGalleryImages(breedingId: string, files: Express.Multer.File[]) {

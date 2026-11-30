@@ -14,10 +14,12 @@ function getNewestOfferTime(breeding: BreedingPage) {
 export function toSearchResult(breeding: BreedingPage, distanceKm: number | null) {
   const available = getAvailableOffers(breeding);
   const cover = breeding.images[0] ?? available.flatMap((offer) => offer.images)[0];
+  const prices = available.map((offer) => offer.price.toNumber());
   const result: PublicBreedingSearchResult = {
     ...toPublicBreeding(breeding),
     coverImage: cover ? toPublicImage(cover) : PLACEHOLDER_IMAGE,
-    minPrice: Math.min(...available.map((offer) => offer.price.toNumber())),
+    minPrice: Math.min(...prices),
+    maxPrice: Math.max(...prices),
     availableOffers: available.length,
     distanceKm,
   };

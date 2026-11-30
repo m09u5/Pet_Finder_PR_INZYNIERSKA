@@ -32,6 +32,10 @@ export class PrismaBreedingRepository implements BreedingRepository {
     return prisma.breeding.findUnique({ where: { ownerId } });
   }
 
+  findWithoutCoordinates() {
+    return prisma.breeding.findMany({ where: { OR: [{ latitude: null }, { longitude: null }] } });
+  }
+
   findPage(id: string, { includeInactiveOffers }: { includeInactiveOffers: boolean }) {
     return prisma.breeding.findUnique({ where: { id }, include: pageInclude(includeInactiveOffers) });
   }

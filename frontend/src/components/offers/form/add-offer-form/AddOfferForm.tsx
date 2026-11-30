@@ -2,8 +2,7 @@
 
 import { IconButton } from "@/components/ui/icon-button/IconButton";
 import { PlusIcon } from "@/components/ui/icons/PlusIcon";
-import { whiteBoxClass } from "@/styles/theme";
-import { OfferForm } from "@/components/offers/form/offer-form/OfferForm";
+import { OfferDetailsEditor } from "@/components/offers/offer-details-editor/OfferDetailsEditor";
 import { OfferPhotoPicker } from "@/components/offers/form/offer-photo-picker/OfferPhotoPicker";
 import { useAddOffer } from "./useAddOffer";
 
@@ -19,8 +18,16 @@ export function AddOfferForm() {
   }
 
   return (
-    <div className={whiteBoxClass}>
-      <OfferForm
+    <article className="flex flex-col sm:flex-row gap-3">
+      <div className="w-full sm:w-56 shrink-0">
+        <OfferPhotoPicker
+          photos={controller.photos}
+          disabled={controller.saving}
+          onAddAction={controller.addPhotos}
+          onRemoveAction={controller.removePhoto}
+        />
+      </div>
+      <OfferDetailsEditor
         form={controller.form}
         error={controller.error}
         saving={controller.saving}
@@ -28,14 +35,7 @@ export function AddOfferForm() {
         onChangeAction={controller.setField}
         onSubmitAction={controller.submit}
         onCancelAction={controller.cancel}
-      >
-        <OfferPhotoPicker
-          photos={controller.photos}
-          disabled={controller.saving}
-          onAddAction={controller.addPhotos}
-          onRemoveAction={controller.removePhoto}
-        />
-      </OfferForm>
-    </div>
+      />
+    </article>
   );
 }
