@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { BreedingSection } from "@/components/breedings/breeding-section/BreedingSection";
 import { useGeolocation } from "@/hooks/use-geolocation/useGeolocation";
 import { containerClass } from "@/styles/theme";
-import { getDistanceText, getRatingText, getStartingPriceText } from "./home-view.utils";
+import { getCityText, getDistanceText, getStartingPriceText } from "./home-view.utils";
 
 const NEAREST_RADIUS_KM = 200;
 
@@ -26,10 +26,10 @@ export function HomeView() {
           getOverlayTextAction={getDistanceText}
         />
         <BreedingSection
-          title="Najwyżej oceniani hodowcy"
-          queryKey={["home-top-rated"]}
-          path="/api/breedings?limit=8"
-          getOverlayTextAction={getRatingText}
+          title="Najnowsze oferty"
+          queryKey={["home-newest"]}
+          path="/api/breedings?sort=newest&limit=8"
+          getOverlayTextAction={getCityText}
         />
         <BreedingSection
           title="Sprawdź również"
