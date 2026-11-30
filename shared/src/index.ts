@@ -8,5 +8,6 @@ export * from "./offer.schemas";
 export * from "./offer.types";
 export * from "./reservation.schemas";
 export * from "./reservation.types";
+export * from "./user.schemas";
 export * from "./user.types";
 export * from "./image.constants";

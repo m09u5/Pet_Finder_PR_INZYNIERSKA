@@ -24,6 +24,7 @@ export interface PublicBreedingPage extends PublicBreeding {
 export interface PublicBreedingSearchResult extends PublicBreeding {
   coverImage: PublicImage;
   minPrice: number;
+  maxPrice: number;
   availableOffers: number;
   distanceKm: number | null;
 }

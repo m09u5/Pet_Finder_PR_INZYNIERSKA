@@ -15,7 +15,7 @@ export const startConversation = asyncHandler(async (req: Request, res: Response
 });
 
 export const listMyConversations = asyncHandler(async (req: Request, res: Response) => {
-  const conversations = await conversationService.listMyConversations(req.user!.id, req.user!.role);
+  const conversations = await conversationService.listMyConversations(req.user!.id);
   res.status(HttpStatus.OK).json({ conversations: conversations.map(toPublicConversation) });
 });
 

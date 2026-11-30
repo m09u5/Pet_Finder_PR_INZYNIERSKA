@@ -5,11 +5,11 @@ import { MessageBreederButton } from "@/components/breedings/message-breeder-but
 import { EditableGallery } from "@/components/images/editable-gallery/EditableGallery";
 import { OfferActions } from "@/components/offers/offer-actions/OfferActions";
 import { OfferDetails } from "@/components/offers/offer-details/OfferDetails";
-import { OfferForm } from "@/components/offers/form/offer-form/OfferForm";
+import { OfferDetailsEditor } from "@/components/offers/offer-details-editor/OfferDetailsEditor";
 import { useEditOffer } from "@/components/offers/offer-list-item/useEditOffer";
 import { IconButton } from "@/components/ui/icon-button/IconButton";
 import { PencilIcon } from "@/components/ui/icons/PencilIcon";
-import { mutedTextClass, offerPanelClass, whiteBoxClass } from "@/styles/theme";
+import { mutedTextClass, offerPanelClass } from "@/styles/theme";
 import type { OfferViewProps } from "./offer-page.types";
 
 export function OfferView({ offer, isOwner }: OfferViewProps) {
@@ -55,8 +55,8 @@ export function OfferView({ offer, isOwner }: OfferViewProps) {
 
       <section className="px-4 py-8 sm:px-14">
         {controller.isEditing ? (
-          <div className={whiteBoxClass}>
-            <OfferForm
+          <div className="flex">
+            <OfferDetailsEditor
               form={controller.form}
               error={controller.error}
               saving={controller.saving}

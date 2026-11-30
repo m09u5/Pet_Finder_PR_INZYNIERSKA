@@ -91,6 +91,27 @@ describe("GET /api/breedings - filtering, sorting, pagination", () => {
     expect((await search({ species, sort: "price_desc" })).ids).toEqual([expensive.id, cheap.id]);
   });
 
+  it("reports the price range of the available offers only", async () => {
+    const species = uniqueSpecies("range");
+    const breeding = await createListedBreeding("search-range", { species, price: 700 });
+    await addOffer(breeding.id, { species, price: 200, name: "Max" });
+    const sold = await addOffer(breeding.id, { species, price: 5000, name: "Rex" });
+    await prisma.offer.update({ where: { id: sold.id }, data: { status: "SOLD" } });
+
+    const [item] = (await search({ species })).items;
+
+    expect([item.minPrice, item.maxPrice]).toEqual([200, 700]);
+  });
+
+  it("lists the breeding with the most recently added offer first by default", async () => {
+    const species = uniqueSpecies("newest");
+    const first = await createListedBreeding("newest-first", { species });
+    const second = await createListedBreeding("newest-second", { species });
+    await addOffer(first.id, { species, name: "Max" });
+
+    expect((await search({ species })).ids).toEqual([first.id, second.id]);
+  });
+
   it("uses an offer photo as the cover until the breeding has gallery photos", async () => {
     const species = uniqueSpecies("cover");
     const breeding = await createListedBreeding("search-cover", { species });

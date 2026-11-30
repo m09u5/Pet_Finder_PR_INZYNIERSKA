@@ -22,8 +22,17 @@ export interface NewUser {
   breeding?: NewBreeding;
 }
 
+export interface UserProfile {
+  firstName: string;
+  lastName: string;
+  phone: string | null;
+}
+
 export interface UserRepository {
   findByEmail(email: string): Promise<User | null>;
   findById(id: string): Promise<User | null>;
   create(user: NewUser): Promise<User>;
+  updateProfile(id: string, profile: UserProfile): Promise<User>;
+  becomeBreeder(id: string, breeding: NewBreeding): Promise<User>;
+  delete(id: string): Promise<void>;
 }

@@ -1,5 +1,5 @@
-import type { PublicConversation, UserRole } from "@pet-finder/shared";
+import type { PublicConversation } from "@pet-finder/shared";
 
-export function getOtherPartyName(conversation: PublicConversation, viewerRole: UserRole) {
-  return viewerRole === "BREEDER" ? conversation.customerName : conversation.breedingName;
+export function getOtherPartyName(conversation: PublicConversation, viewerId: string) {
+  return conversation.customerId === viewerId ? conversation.breedingName : conversation.customerName;
 }

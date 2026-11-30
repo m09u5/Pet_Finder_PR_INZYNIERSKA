@@ -39,6 +39,7 @@ export interface BreedingDistance {
 export interface BreedingRepository {
   findById(id: string): Promise<Breeding | null>;
   findByOwnerId(ownerId: string): Promise<Breeding | null>;
+  findWithoutCoordinates(): Promise<Breeding[]>;
   findPage(id: string, options: { includeInactiveOffers: boolean }): Promise<BreedingPage | null>;
   search(criteria: BreedingSearchCriteria): Promise<BreedingPage[]>;
   getDistances(breedingIds: string[], origin: Coordinates): Promise<BreedingDistance[]>;

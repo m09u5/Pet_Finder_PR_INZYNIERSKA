@@ -26,17 +26,9 @@ export class PrismaConversationRepository implements ConversationRepository {
     });
   }
 
-  listForCustomer(customerId: string) {
+  listForUser(userId: string) {
     return prisma.conversation.findMany({
-      where: { customerId },
-      include: conversationInclude,
-      orderBy: { createdAt: "desc" },
-    });
-  }
-
-  listForBreeder(breederUserId: string) {
-    return prisma.conversation.findMany({
-      where: { breederId: breederUserId },
+      where: { OR: [{ customerId: userId }, { breederId: userId }] },
       include: conversationInclude,
       orderBy: { createdAt: "desc" },
     });

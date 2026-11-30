@@ -1,7 +1,7 @@
-import type { RegisterFieldsProps } from "@/components/auth/shared/register.types";
+import type { BreedingFieldsProps } from "@/components/auth/shared/register.types";
 import { TextField } from "@/components/ui/text-field/TextField";
 
-export function BreederFields({ form, onChangeAction }: RegisterFieldsProps) {
+export function BreederFields({ form, onChangeAction }: BreedingFieldsProps) {
   return (
     <>
       <TextField
