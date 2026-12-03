@@ -13,7 +13,7 @@ export const searchBreedings = asyncHandler(async (req: Request, res: Response) 
 });
 
 export const getBreeding = asyncHandler(async (req: Request, res: Response) => {
-  const breeding = await breedingService.getBreedingPage(req.params.id);
+  const breeding = await breedingService.getVisibleBreedingPage(req.params.id, req.user);
   res.status(HttpStatus.OK).json({ breeding: toPublicBreedingPage(breeding) });
 });
 

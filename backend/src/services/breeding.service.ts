@@ -10,7 +10,7 @@ import { breedingRepository, imageRepository } from "../config/repositories";
 import type { NewBreeding } from "../repositories/user.repository";
 import { sortSearchResults, toSearchResult } from "../utils/breedingSearch";
 import { breedingLogoFolder } from "../utils/storageFolders";
-import { requireSearchCenter } from "../utils/validators/breeding.validators";
+import { assertBreedingVisible, requireSearchCenter } from "../utils/validators/breeding.validators";
 import { requireFound } from "../utils/validators/found.validators";
 import { assertHasFiles } from "../utils/validators/image.validators";
 import { geocodeAddress, geocodeQuery } from "./geocoding.service";
@@ -69,6 +69,12 @@ export async function searchBreedings(query: SearchBreedingsQuery) {
 
 export async function getBreedingPage(breedingId: string, options = { includeInactiveOffers: false }) {
   return requireFound(await breedingRepository.findPage(breedingId, options), "Hodowla nie istnieje");
+}
+
+export async function getVisibleBreedingPage(breedingId: string, viewer: Express.Request["user"]) {
+  const breeding = await getBreedingPage(breedingId);
+  assertBreedingVisible(breeding, viewer, "Hodowla nie istnieje");
+  return breeding;
 }
 
 export async function listBreedingsForAdmin(query: ListBreedingsForAdminQuery) {

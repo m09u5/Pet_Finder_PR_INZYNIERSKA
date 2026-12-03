@@ -36,6 +36,15 @@ export function readAccessToken(token: string | undefined): AccessTokenPayload {
   }
 }
 
+export function findAccessTokenPayload(token: string | undefined): AccessTokenPayload | null {
+  try {
+    return readAccessToken(token);
+  } catch (error) {
+    if (error instanceof UnauthorizedError) return null;
+    throw error;
+  }
+}
+
 export function readRefreshToken(token: string | undefined): RefreshTokenPayload {
   if (!token) {
     throw new UnauthorizedError("Brak sesji do odświeżenia", "NOT_AUTHENTICATED");

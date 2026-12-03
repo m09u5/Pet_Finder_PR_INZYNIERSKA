@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { UserRole, createOfferSchema, updateOfferSchema } from "@pet-finder/shared";
 import * as offersController from "../controllers/offers.controller";
-import { authenticate } from "../middleware/authenticate";
+import { authenticate, authenticateIfPresent } from "../middleware/authenticate";
 import { authorize } from "../middleware/authorize";
 import { requireVerifiedBreeding } from "../middleware/breeding";
 import { parseJsonField } from "../middleware/parseJsonField";
@@ -12,7 +12,7 @@ export const offersRouter = Router();
 
 const verifiedBreeder = [authenticate, authorize(UserRole.BREEDER), requireVerifiedBreeding];
 
-offersRouter.get("/:id", offersController.getOffer);
+offersRouter.get("/:id", authenticateIfPresent, offersController.getOffer);
 offersRouter.post(
   "/",
   verifiedBreeder,

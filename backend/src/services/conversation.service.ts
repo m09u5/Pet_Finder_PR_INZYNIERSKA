@@ -1,6 +1,7 @@
 import type { CreateConversationInput, ListMessagesQuery, SendMessageInput } from "@pet-finder/shared";
 import { breedingRepository, conversationRepository } from "../config/repositories";
 import { toPublicMessage } from "../utils/publicMessage";
+import { assertAcceptsCustomers } from "../utils/validators/breeding.validators";
 import { assertParticipant } from "../utils/validators/conversation.validators";
 import { requireFound } from "../utils/validators/found.validators";
 import { pushMessageToUsers } from "../websocket/chat.ws";
@@ -13,6 +14,7 @@ export async function startConversation(customerId: string, input: CreateConvers
     return { conversation: existing, created: false };
   }
 
+  assertAcceptsCustomers(breeding);
   const conversation = await conversationRepository.create(breeding.id, customerId, breeding.ownerId);
   return { conversation, created: true };
 }

@@ -4,7 +4,8 @@
   "workspaces": [
     "frontend",
     "backend",
-    "shared"
+    "shared",
+    "e2e"
   ],
   "devDependencies": {
     "prisma": "^6.19.3",
@@ -17,7 +18,9 @@
     "db:migrate": "cd backend && bun run db:migrate",
     "db:seed": "cd backend && bun run db:seed",
     "test:backend": "cd backend && bun run test",
-    "test:frontend": "cd frontend && bun run test"
+    "test:frontend": "cd frontend && bun run test",
+    "test": "bun run test:backend && bun run test:frontend && bun run test:e2e",
+    "test:e2e": "cd e2e && bun run test"
   },
   "trustedDependencies": [
     "@prisma/client",

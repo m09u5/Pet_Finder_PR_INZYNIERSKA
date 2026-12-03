@@ -2,6 +2,7 @@ import type { CreateReservationInput, PayReservationInput } from "@pet-finder/sh
 import { reservationRepository } from "../config/repositories";
 import { calculateDeposit } from "../utils/reservationDeposit";
 import { getExpiryCutoff } from "../utils/reservationExpiry";
+import { assertAcceptsCustomers } from "../utils/validators/breeding.validators";
 import { requireFound } from "../utils/validators/found.validators";
 import {
   assertOfferReservable,
@@ -39,6 +40,7 @@ export async function payReservation(reservationId: string, customerId: string, 
   assertPending(reservation, "Można opłacić tylko aktywną rezerwację");
   assertUnpaid(reservation);
   assertPaymentWindowOpen(reservation);
+  assertAcceptsCustomers(reservation.offer.breeding);
 
   const paidAt = new Date();
   const payment = {
@@ -59,6 +61,7 @@ export async function confirmReservation(reservationId: string, breedingId: stri
   assertReservationOfBreeding(reservation, breedingId);
   assertPending(reservation, "Można potwierdzić tylko oczekującą rezerwację");
   assertPaid(reservation);
+  assertAcceptsCustomers(reservation.offer.breeding);
   assertStatusChanged(await reservationRepository.confirm(reservation));
   return getReservationById(reservationId);
 }

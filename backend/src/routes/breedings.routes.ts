@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { UserRole, searchBreedingsQuerySchema, updateBreedingSchema } from "@pet-finder/shared";
 import * as breedingsController from "../controllers/breedings.controller";
-import { authenticate } from "../middleware/authenticate";
+import { authenticate, authenticateIfPresent } from "../middleware/authenticate";
 import { authorize } from "../middleware/authorize";
 import { attachBreeding, requireVerifiedBreeding } from "../middleware/breeding";
 import { uploadImages, uploadLogo } from "../middleware/upload";
@@ -24,4 +24,4 @@ breedingsRouter.post(
   uploadImages,
   breedingsController.uploadMyImages,
 );
-breedingsRouter.get("/:id", breedingsController.getBreeding);
+breedingsRouter.get("/:id", authenticateIfPresent, breedingsController.getBreeding);

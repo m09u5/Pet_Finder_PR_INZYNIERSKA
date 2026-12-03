@@ -35,6 +35,7 @@ export function buildBreedingWhere(criteria: BreedingSearchCriteria): Prisma.Bre
   };
 
   return {
+    verificationStatus: "VERIFIED",
     offers: { some: offerFilters },
     ...(keywords && { AND: keywords.split(/\s+/).map(keywordCondition) }),
   };

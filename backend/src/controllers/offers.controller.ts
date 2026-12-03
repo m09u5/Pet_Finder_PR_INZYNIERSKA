@@ -8,7 +8,7 @@ import { toPublicOfferDetails } from "../utils/publicOffer";
 import { getUploadedFiles } from "../utils/uploadedFiles";
 
 export const getOffer = asyncHandler(async (req: Request, res: Response) => {
-  const offer = await offerService.getOfferById(req.params.id);
+  const offer = await offerService.getVisibleOffer(req.params.id, req.user);
   res.status(HttpStatus.OK).json({ offer: toPublicOfferDetails(offer) });
 });
 

@@ -1,5 +1,6 @@
 import type { CreateOfferInput, UpdateOfferInput } from "@pet-finder/shared";
 import { imageRepository, offerRepository } from "../config/repositories";
+import { assertBreedingVisible } from "../utils/validators/breeding.validators";
 import { requireFound } from "../utils/validators/found.validators";
 import { assertHasFiles } from "../utils/validators/image.validators";
 import { assertOfferOwner, assertSameSpecies } from "../utils/validators/offer.validators";
@@ -7,6 +8,12 @@ import { saveWithStoredImages } from "./image.service";
 
 export async function getOfferById(id: string) {
   return requireFound(await offerRepository.findById(id), "Oferta nie istnieje");
+}
+
+export async function getVisibleOffer(id: string, viewer: Express.Request["user"]) {
+  const offer = await getOfferById(id);
+  assertBreedingVisible(offer.breeding, viewer, "Oferta nie istnieje");
+  return offer;
 }
 
 export async function createOffer(breedingId: string, input: CreateOfferInput, files: Express.Multer.File[]) {

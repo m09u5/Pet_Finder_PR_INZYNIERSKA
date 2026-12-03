@@ -1,13 +1,15 @@
-import { Prisma, type Offer, type Reservation } from "@prisma/client";
+import { Prisma, type Reservation } from "@prisma/client";
 import type { OfferStatus, ReservationStatus } from "@pet-finder/shared";
 import { prisma } from "../../config/prisma";
 import { offerNotAvailableError } from "../../utils/validators/reservation.validators";
-import type { ReservationPayment, ReservationRepository } from "../reservation.repository";
+import type { ReservableOffer, ReservationPayment, ReservationRepository } from "../reservation.repository";
 
 const reservationInclude = {
   offer: {
     include: {
-      breeding: { select: { id: true, name: true, street: true, city: true, postalCode: true } },
+      breeding: {
+        select: { id: true, name: true, street: true, city: true, postalCode: true, verificationStatus: true },
+      },
     },
   },
   customer: { select: { id: true, firstName: true, lastName: true, email: true } },
@@ -40,11 +42,15 @@ export class PrismaReservationRepository implements ReservationRepository {
     });
   }
 
-  async reserveOffer(offerId: string, customerId: string, validate: (offer: Offer | null) => void) {
+  async reserveOffer(offerId: string, customerId: string, validate: (offer: ReservableOffer | null) => void) {
     try {
       return await prisma.$transaction(async (tx) => {
         await tx.$queryRaw`SELECT id FROM offers WHERE id = ${offerId} FOR UPDATE`;
-        validate(await tx.offer.findUnique({ where: { id: offerId } }));
+        const offer = await tx.offer.findUnique({
+          where: { id: offerId },
+          include: { breeding: { select: { verificationStatus: true } } },
+        });
+        validate(offer);
 
         const reservation = await tx.reservation.create({ data: { offerId, customerId } });
         await tx.offer.update({ where: { id: offerId }, data: { status: "RESERVED" } });

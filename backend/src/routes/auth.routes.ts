@@ -8,6 +8,7 @@ import {
   resetPasswordSchema,
   verifyEmailQuerySchema,
 } from "@pet-finder/shared";
+import { env } from "../config/env";
 import * as authController from "../controllers/auth.controller";
 import { parseJsonBody } from "../middleware/parseJsonBody";
 import { uploadLogo } from "../middleware/upload";
@@ -18,7 +19,7 @@ export const authRouter = Router();
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 30,
+  limit: env.AUTH_RATE_LIMIT,
   standardHeaders: true,
   legacyHeaders: false,
   handler: (_req, _res, next) => {

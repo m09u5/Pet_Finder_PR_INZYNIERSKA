@@ -5,6 +5,7 @@ COPY package.json bun.lock ./
 COPY backend/package.json backend/package.json
 COPY shared/package.json shared/package.json
 COPY frontend/package.json frontend/package.json
+COPY e2e/package.json e2e/package.json
 RUN bun install --frozen-lockfile
 
 COPY shared shared

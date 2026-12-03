@@ -1,13 +1,14 @@
 "use client";
 
 import { BreedingVerificationCard } from "@/components/admin/breeding-verification-card/BreedingVerificationCard";
+import { Pagination } from "@/components/ui/pagination/Pagination";
 import { ToggleGroup } from "@/components/ui/toggle-group/ToggleGroup";
 import { listClass, pageClass, pageTitleClass } from "@/styles/theme";
 import { STATUS_OPTIONS } from "./breeding-verification.utils";
 import { useBreedingVerification } from "./useBreedingVerification";
 
 export function BreedingVerification() {
-  const { status, breedings, isLoading, setStatus, decide } = useBreedingVerification();
+  const { status, page, totalPages, breedings, isLoading, setPage, setStatus, decide } = useBreedingVerification();
 
   return (
     <div className={pageClass}>
@@ -27,6 +28,7 @@ export function BreedingVerification() {
           {breedings?.length === 0 && <p>Brak hodowli w tym statusie.</p>}
         </div>
       )}
+      <Pagination page={page} totalPages={totalPages} onPageChangeAction={setPage} />
     </div>
   );
 }

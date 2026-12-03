@@ -1,5 +1,4 @@
-import type { Offer } from "@prisma/client";
-import type { ReservationWithRelations } from "../../repositories/reservation.repository";
+import type { ReservableOffer, ReservationWithRelations } from "../../repositories/reservation.repository";
 import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "../AppError";
 import { getPaymentDeadline } from "../reservationExpiry";
 
@@ -7,8 +6,8 @@ export function offerNotAvailableError() {
   return new ConflictError("To zwierzę nie jest już dostępne", "OFFER_NOT_AVAILABLE");
 }
 
-export function assertOfferReservable(offer: Offer | null) {
-  if (!offer || offer.status === "INACTIVE") {
+export function assertOfferReservable(offer: ReservableOffer | null) {
+  if (!offer || offer.status === "INACTIVE" || offer.breeding.verificationStatus !== "VERIFIED") {
     throw new NotFoundError("Oferta nie istnieje");
   }
   if (offer.status !== "AVAILABLE") {

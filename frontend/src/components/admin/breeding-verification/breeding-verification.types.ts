@@ -3,8 +3,16 @@ import type { VerificationDecision } from "@/components/admin/breeding-verificat
 
 export interface UseBreedingVerificationResult {
   status: VerificationStatus;
+  page: number;
+  totalPages: number;
   breedings: BreedingWithOwner[] | undefined;
   isLoading: boolean;
+  setPage: (page: number) => void;
   setStatus: (status: VerificationStatus) => void;
   decide: (id: string, decision: VerificationDecision) => void;
+}
+
+export interface BreedingVerificationResponse {
+  items: BreedingWithOwner[];
+  total: number;
 }
